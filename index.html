@@ -3797,6 +3797,143 @@
     })();
   </script>
 <script>
+  /* =====================================================================
+     FIXED AUTO-LOAD & AUTO-PLAY ENGINE FOR Default.mp3
+     ===================================================================== */
+  (function fixDefaultMp3Autoplay() {
+    const RAW_MP3 = 'https://raw.githubusercontent.com/HexSleuth/Cryptic-Vibes-New-Year-Portal/main/Default.mp3';
+    const LOCAL_MP3 = './Default.mp3';
+    const CANDIDATE_URLS = [RAW_MP3, LOCAL_MP3];
+
+    // Remove CORS restriction on <audio> so raw GitHub MP3 streams without failing media-CORS checks
+    offlineAudio.removeAttribute('crossOrigin');
+    offlineAudio.preload = 'auto';
+    offlineAudio.autoplay = true;
+    offlineAudio.loop = true;
+    offlineAudio.muted = false;
+
+    let candidateIndex = 0;
+    let userUnlockedAudio = false;
+    let autoplayRetryTimer = null;
+
+    function updateAudioStatusUI(stateText, isPlaying) {
+      if (offlineSongTitle && (!offlineSongTitle.textContent || offlineSongTitle.textContent === 'No song selected')) {
+        offlineSongTitle.textContent = 'Default.mp3';
+      }
+      if (offlineSongInfo) {
+        offlineSongInfo.textContent = stateText;
+      }
+      if (offlinePlayPauseBtn) {
+        offlinePlayPauseBtn.innerHTML = isPlaying
+          ? '<i class="fa-solid fa-pause"></i>'
+          : '<i class="fa-solid fa-play"></i>';
+      }
+      offlineIsPlaying = isPlaying;
+      offlineUpdateTabTitle();
+    }
+
+    function setTrackSource(urlIndex) {
+      candidateIndex = Math.max(0, Math.min(CANDIDATE_URLS.length - 1, urlIndex));
+      const chosenUrl = CANDIDATE_URLS[candidateIndex];
+      if (offlinePlaylist && offlinePlaylist[0]) {
+        offlinePlaylist[0].url = chosenUrl;
+      }
+      offlineAudio.pause();
+      offlineAudio.src = chosenUrl;
+      offlineAudio.load();
+      syncMediaSessionMetadata({
+        name: 'Default.mp3 (New Year Portal)',
+        artwork: HEX_ALBUM_ART_DATA_URL
+      });
+    }
+
+    async function tryPlayAudio(fromGesture = false) {
+      if (!offlineAudio.src) {
+        setTrackSource(candidateIndex);
+      }
+      try {
+        offlineAudio.muted = false;
+        const playPromise = offlineAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          await playPromise;
+        }
+        updateAudioStatusUI('Playing Default.mp3 • Loop Active', true);
+        return true;
+      } catch (err) {
+        // Browser autoplay policy blocked unmuted sound before first gesture:
+        // start muted (when allowed) so buffer/clock stay active, then unmute on first tap.
+        if (!fromGesture) {
+          try {
+            offlineAudio.muted = true;
+            await offlineAudio.play();
+            updateAudioStatusUI('Loaded Default.mp3 • Tap anywhere for sound', false);
+          } catch (_) {
+            updateAudioStatusUI('Ready: Default.mp3 • Tap to play', false);
+          }
+        }
+        return false;
+      }
+    }
+
+    function armFirstInteractionUnlock() {
+      const unlockHandler = async () => {
+        if (userUnlockedAudio && !offlineAudio.paused && !offlineAudio.muted) return;
+        userUnlockedAudio = true;
+        const ok = await tryPlayAudio(true);
+        if (ok) {
+          ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+            document.removeEventListener(ev, unlockHandler, true);
+          });
+        }
+      };
+
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+        document.addEventListener(ev, unlockHandler, { capture: true, passive: true });
+      });
+    }
+
+    // Override error fallback so raw GitHub -> ./Default.mp3 -> playlist next works reliably
+    offlineAudio.addEventListener('error', () => {
+      if (candidateIndex + 1 < CANDIDATE_URLS.length) {
+        setTrackSource(candidateIndex + 1);
+        tryPlayAudio(userUnlockedAudio);
+      } else if (offlinePlaylist.length > 1 && offlineCurrentSongIndex < offlinePlaylist.length - 1) {
+        offlineLoadSong(offlineCurrentSongIndex + 1);
+      } else {
+        updateAudioStatusUI('Default.mp3 unavailable offline', false);
+      }
+    }, true);
+
+    offlineAudio.addEventListener('canplay', () => {
+      if (offlineIsPlaying || offlineAudio.autoplay) {
+        tryPlayAudio(userUnlockedAudio);
+      }
+    });
+
+    offlineAudio.addEventListener('playing', () => {
+      if (!offlineAudio.muted) {
+        updateAudioStatusUI('Playing Default.mp3 • Live', true);
+      }
+    });
+
+    // Expose a clean global helper for buttons or Sequence Overlay
+    window.forcePlayDefaultMp3 = () => tryPlayAudio(true);
+
+    // Replace initial boot call
+    clearTimeout(autoplayRetryTimer);
+    setTrackSource(0);
+    armFirstInteractionUnlock();
+    tryPlayAudio(false);
+
+    // Short retry once page/SW finishes settling
+    autoplayRetryTimer = setTimeout(() => {
+      if (offlineAudio.paused || offlineAudio.muted) {
+        tryPlayAudio(userUnlockedAudio);
+      }
+    }, 1200);
+  })();
+</script>
+<script>
 // Disable right-click
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 
