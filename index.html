@@ -2047,6 +2047,7 @@
 
     /* =====================================================================
        OFFLINE MP3 PLAYER (with localStorage persistence + pic 1 AlbumArt)
+       Upgraded & Fixed: Auto-loads & plays raw GitHub Default.mp3
        ===================================================================== */
     const HEX_ALBUM_ART_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
@@ -2061,6 +2062,8 @@
       `</svg>`
     );
 
+    const GITHUB_DEFAULT_MP3_URL = 'https://raw.githubusercontent.com/HexSleuth/Cryptic-Vibes-New-Year-Portal/main/Default.mp3';
+
     const STATE = {
       offlinePlaylist: [],
       offlineCurrentSongIndex: -1,
@@ -2070,7 +2073,7 @@
       offlinePlayHistory: []
     };
 
-    const OFFLINE_STORAGE_KEY = 'hex_offline_mp3_state_v1';
+    const OFFLINE_STORAGE_KEY = 'hex_offline_mp3_state_v2';
 
     function loadOfflinePlaylist() {
       try {
@@ -2088,8 +2091,8 @@
       } catch (_) {}
 
       const defaultTracks = [
-        { name: 'video_1 (2027 Anthem)', url: 'video_1.mp4', duration: '0:50', artwork: HEX_ALBUM_ART_DATA_URL },
-        { name: 'video_1 MP3 Fallback', url: 'video_1.mp3', duration: '0:50', artwork: HEX_ALBUM_ART_DATA_URL }
+        { name: 'Default (New Year Portal)', url: GITHUB_DEFAULT_MP3_URL, duration: 'Auto', artwork: HEX_ALBUM_ART_DATA_URL },
+        { name: 'Default Local Fallback', url: './Default.mp3', duration: 'Auto', artwork: HEX_ALBUM_ART_DATA_URL }
       ];
       if (STATE.offlinePlaylist.length === 0) {
         STATE.offlinePlaylist = defaultTracks;
@@ -2119,6 +2122,7 @@
     offlineAudio.preload = 'auto';
     offlineAudio.autoplay = true;
     offlineAudio.playsInline = true;
+    offlineAudio.crossOrigin = 'anonymous';
     offlineAudio.style.display = 'none';
     document.body.appendChild(offlineAudio);
 
@@ -2280,6 +2284,7 @@
       offlineCurrentSongIndex = index;
       const song = offlinePlaylist[index];
       offlineAudio.src = song.url;
+      offlineAudio.load();
       if (offlineSongTitle) offlineSongTitle.textContent = song.name;
       if (offlineAlbumArt) offlineAlbumArt.src = song.artwork || HEX_ALBUM_ART_DATA_URL;
       syncMediaSessionMetadata(song);
