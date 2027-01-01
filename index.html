@@ -2047,7 +2047,7 @@
 
     /* =====================================================================
        OFFLINE MP3 PLAYER (with localStorage persistence + pic 1 AlbumArt)
-       Upgraded & Fixed: Auto-loads & plays raw GitHub Default.mp3
+       Upgraded & Fixed: Countdown-triggered + Auto-load/play Default.mp3
        ===================================================================== */
     const HEX_ALBUM_ART_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
@@ -2063,6 +2063,8 @@
     );
 
     const GITHUB_DEFAULT_MP3_URL = 'https://raw.githubusercontent.com/HexSleuth/Cryptic-Vibes-New-Year-Portal/main/Default.mp3';
+    const LOCAL_DEFAULT_MP3_URL = './Default.mp3';
+    const MP3_CANDIDATE_URLS = [GITHUB_DEFAULT_MP3_URL, LOCAL_DEFAULT_MP3_URL];
 
     const STATE = {
       offlinePlaylist: [],
@@ -2073,7 +2075,7 @@
       offlinePlayHistory: []
     };
 
-    const OFFLINE_STORAGE_KEY = 'hex_offline_mp3_state_v2';
+    const OFFLINE_STORAGE_KEY = 'hex_offline_mp3_state_v4';
 
     function loadOfflinePlaylist() {
       try {
@@ -2092,7 +2094,7 @@
 
       const defaultTracks = [
         { name: 'Default (New Year Portal)', url: GITHUB_DEFAULT_MP3_URL, duration: 'Auto', artwork: HEX_ALBUM_ART_DATA_URL },
-        { name: 'Default Local Fallback', url: './Default.mp3', duration: 'Auto', artwork: HEX_ALBUM_ART_DATA_URL }
+        { name: 'Default Local Fallback', url: LOCAL_DEFAULT_MP3_URL, duration: 'Auto', artwork: HEX_ALBUM_ART_DATA_URL }
       ];
       if (STATE.offlinePlaylist.length === 0) {
         STATE.offlinePlaylist = defaultTracks;
@@ -2122,7 +2124,6 @@
     offlineAudio.preload = 'auto';
     offlineAudio.autoplay = true;
     offlineAudio.playsInline = true;
-    offlineAudio.crossOrigin = 'anonymous';
     offlineAudio.style.display = 'none';
     document.body.appendChild(offlineAudio);
 
@@ -2149,6 +2150,8 @@
     let offlineIsRepeating = STATE.offlineIsRepeating;
     let offlineIsShuffling = STATE.offlineIsShuffling;
     let offlinePlayHistory = STATE.offlinePlayHistory;
+    let mp3CandidateIdx = 0;
+    let userUnlockedAudio = false;
 
     function syncMediaSessionMetadata(song) {
       if (!('mediaSession' in navigator) || !song) return;
@@ -2168,25 +2171,88 @@
       } catch (_) {}
     }
 
+    function updateAudioStatusUI(stateText, isPlaying) {
+      if (offlineSongTitle && (!offlineSongTitle.textContent || offlineSongTitle.textContent === 'No song selected')) {
+        offlineSongTitle.textContent = 'Default.mp3';
+      }
+      if (offlineSongInfo) {
+        offlineSongInfo.textContent = stateText;
+      }
+      if (offlinePlayPauseBtn) {
+        offlinePlayPauseBtn.innerHTML = isPlaying
+          ? '<i class="fa-solid fa-pause"></i>'
+          : '<i class="fa-solid fa-play"></i>';
+      }
+      offlineIsPlaying = isPlaying;
+      offlineUpdateTabTitle();
+    }
+
+    function ensureDefaultMp3Loaded() {
+      if (!offlineAudio.src) {
+        if (offlineCurrentSongIndex === -1 && offlinePlaylist.length > 0) {
+          offlineCurrentSongIndex = 0;
+        }
+        const activeTrack = offlinePlaylist[offlineCurrentSongIndex];
+        offlineAudio.src = (activeTrack && activeTrack.url) || MP3_CANDIDATE_URLS[mp3CandidateIdx] || GITHUB_DEFAULT_MP3_URL;
+        offlineAudio.load();
+        syncMediaSessionMetadata({
+          name: (activeTrack && activeTrack.name) || 'Default.mp3 (New Year Portal)',
+          artwork: HEX_ALBUM_ART_DATA_URL
+        });
+      }
+    }
+
+    async function tryPlayDefaultMp3(fromGesture = false) {
+      ensureDefaultMp3Loaded();
+      try {
+        offlineAudio.muted = false;
+        const p = offlineAudio.play();
+        if (p && typeof p.then === 'function') await p;
+        updateAudioStatusUI('Playing Default.mp3 • Loop Active', true);
+        return true;
+      } catch (_) {
+        if (!fromGesture) {
+          try {
+            offlineAudio.muted = true;
+            await offlineAudio.play();
+            updateAudioStatusUI('Loaded Default.mp3 • Tap anywhere for sound', false);
+          } catch (__) {
+            updateAudioStatusUI('Ready: Default.mp3 • Tap to play', false);
+          }
+        }
+        return false;
+      }
+    }
+
+    function triggerCountdownAudioStart() {
+      userUnlockedAudio = true;
+      ensureDefaultMp3Loaded();
+      offlineAudio.loop = offlineIsRepeating;
+      tryPlayDefaultMp3(true);
+    }
+
+    function armFirstInteractionUnlock() {
+      const unlockHandler = async () => {
+        userUnlockedAudio = true;
+        const ok = await tryPlayDefaultMp3(true);
+        if (ok) {
+          ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+            document.removeEventListener(ev, unlockHandler, true);
+          });
+        }
+      };
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
+        document.addEventListener(ev, unlockHandler, { capture: true, passive: true });
+      });
+    }
+
     function attemptOfflineAutoplay() {
       if (offlineCurrentSongIndex === -1 && offlinePlaylist.length > 0) {
         offlineLoadSong(0);
       }
-      offlineAudio.play().then(() => {
-        offlineIsPlaying = true;
-        if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-        offlineUpdateTabTitle();
-      }).catch(() => {
-        const unlock = () => {
-          offlineAudio.play().then(() => {
-            offlineIsPlaying = true;
-            if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
-            offlineUpdateTabTitle();
-          }).catch(() => {});
-          ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.removeEventListener(ev, unlock, true));
-        };
-        ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, once: true }));
-      });
+      ensureDefaultMp3Loaded();
+      armFirstInteractionUnlock();
+      tryPlayDefaultMp3(false);
     }
 
     if (offlineAudio) {
@@ -2195,8 +2261,23 @@
       offlineAudio.addEventListener('loadedmetadata', offlineUpdateSongInfo);
       offlineAudio.addEventListener('timeupdate', offlineUpdateProgress);
       offlineAudio.addEventListener('ended', offlineHandleSongEnd);
+      offlineAudio.addEventListener('canplay', () => {
+        if (offlineIsPlaying || offlineAudio.autoplay) {
+          tryPlayDefaultMp3(userUnlockedAudio);
+        }
+      });
+      offlineAudio.addEventListener('playing', () => {
+        if (!offlineAudio.muted) {
+          updateAudioStatusUI('Playing Default.mp3 • Live', true);
+        }
+      });
       offlineAudio.addEventListener('error', () => {
-        if (offlineCurrentSongIndex < offlinePlaylist.length - 1) {
+        if (mp3CandidateIdx + 1 < MP3_CANDIDATE_URLS.length) {
+          mp3CandidateIdx += 1;
+          offlineAudio.src = MP3_CANDIDATE_URLS[mp3CandidateIdx];
+          offlineAudio.load();
+          tryPlayDefaultMp3(userUnlockedAudio);
+        } else if (offlineCurrentSongIndex < offlinePlaylist.length - 1) {
           offlineLoadSong(offlineCurrentSongIndex + 1);
         }
       });
@@ -2293,7 +2374,7 @@
       offlineRenderPlaylist();
       saveOfflinePlaylist();
       if (offlineIsPlaying) {
-        offlineAudio.play().catch(() => {});
+        tryPlayDefaultMp3(userUnlockedAudio);
       }
     }
 
@@ -2312,12 +2393,13 @@
       if (offlineCurrentSongIndex === -1) {
         offlineLoadSong(0);
       }
-      if (offlineIsPlaying) {
+      if (offlineIsPlaying && !offlineAudio.paused) {
         offlineAudio.pause();
         if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
         offlineIsPlaying = false;
       } else {
-        offlineAudio.play().catch(() => {});
+        userUnlockedAudio = true;
+        tryPlayDefaultMp3(true);
         if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
         offlineIsPlaying = true;
       }
@@ -2344,7 +2426,7 @@
           const randomIndex = Math.floor(Math.random() * offlinePlaylist.length);
           offlinePlayHistory.push(randomIndex);
           offlineLoadSong(randomIndex);
-          offlineAudio.play().catch(() => {});
+          tryPlayDefaultMp3(true);
           if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
           offlineIsPlaying = true;
         }
@@ -2537,8 +2619,6 @@
 
     /* =====================================================================
        REALTIME TWITTER (X) PROFILE FETCHER (FOLLOWING & FOLLOWERS LIVE)
-       Fetches https://x.com/999xAURA via FxTwitter public API (CORS-enabled),
-       falls back to X oEmbed + localStorage cache, and updates counts live!
        ===================================================================== */
     const X_HANDLE = '999xAURA';
     const X_CACHE_KEY = 'hex_x_profile_cache_999xAURA';
@@ -2610,7 +2690,6 @@
       syncBtnIcon.classList.add('spin');
 
       try {
-        // 1. Primary: FxTwitter public user API (returns real-time Following & Followers with CORS)
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 5000);
         const res = await fetch(`https://api.fxtwitter.com/${X_HANDLE}`, { signal: ctrl.signal });
@@ -2649,12 +2728,9 @@
             return;
           }
         }
-      } catch (_) {
-        // Fall through to oEmbed / cached fallback
-      }
+      } catch (_) {}
 
       try {
-        // 2. Secondary: X oEmbed verification
         const ctrl2 = new AbortController();
         const timer2 = setTimeout(() => ctrl2.abort(), 3500);
         const res2 = await fetch(`https://publish.twitter.com/oembed?url=https://x.com/${X_HANDLE}&omit_script=true`, { signal: ctrl2.signal });
@@ -2671,7 +2747,6 @@
         }
       } catch (_) {}
 
-      // 3. Offline / CORS-blocked fallback using cached or baseline live values
       renderFollowCounts(false);
       badge.classList.remove('fetching');
       badgeLabel.textContent = 'LIVE';
@@ -3114,7 +3189,6 @@
     document.getElementById('profileGifImg').addEventListener('error', activateFallbackAvatar);
     document.getElementById('postGifImg').addEventListener('error', activateFallbackAvatar);
 
-    // Upload custom GIF / image
     const avatarUpload = document.getElementById('avatarUpload');
     document.getElementById('uploadTrigger').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -3192,12 +3266,13 @@
     }
 
     /* =====================================================================
-       1, 2, 3 -> NEW YEAR SEQUENCE SHOW
+       1, 2, 3 -> NEW YEAR SEQUENCE SHOW (AUTO-LOAD & PLAY Default.mp3)
        ===================================================================== */
     let sequenceRunning = false;
     function runNewYearSequence(targetYear) {
       if (sequenceRunning) return;
       sequenceRunning = true;
+      triggerCountdownAudioStart();
       const yr = targetYear || getActiveYear();
       const overlay = document.getElementById('sequenceOverlay');
       const numEl = document.getElementById('seqNumber');
@@ -3205,7 +3280,7 @@
       overlay.classList.add('show');
 
       const steps = [
-        { text: '1', cap: 'Checking Real-Time Date...' },
+        { text: '1', cap: 'Loading Default.mp3 & Checking Date...' },
         { text: '2', cap: `Fetching  Year ${yr}...` },
         { text: '3', cap: 'Opening Profile Black Hole...' },
         { text: `${yr}`, cap: `✨ HAPPY NEW YEAR ${yr}! ✨` }
@@ -3218,6 +3293,7 @@
           numEl.style.animation = 'seqPop 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
           numEl.textContent = step.text;
           capEl.textContent = step.cap;
+          tryPlayDefaultMp3(userUnlockedAudio);
           if (idx === 3) {
             launchGoldFireworks(window.innerWidth * 0.5, window.innerHeight * 0.4, 90);
             launchConfettiCannon(95);
@@ -3473,12 +3549,10 @@
       launchGoldFireworks(r.left + r.width / 2, r.top + r.height / 2, 28);
     }
 
-    // Click on display card -> Real-time fireworks animated effects interface
     document.getElementById('nyCard').addEventListener('click', (e) => {
       triggerDisplayRealtimeFireworks(e.clientX, e.clientY);
     });
 
-    // Follow -> Following + Fairy Lights Ignition + Live Follower Count Sync
     document.getElementById('followBtn').addEventListener('click', function () {
       isFollowing = !isFollowing;
       this.classList.toggle('following', isFollowing);
@@ -3495,7 +3569,6 @@
       }
     });
 
-    // Fairy Lights & Blackout Wall Toggles
     const toggleFairy = () => {
       const on = document.getElementById('fairyLights').classList.toggle('on');
       document.getElementById('fairyToggleBtn').classList.toggle('active-glow', on);
@@ -3508,7 +3581,6 @@
       this.classList.toggle('active-glow', on);
     });
 
-    // Sliding Cardboard Message Drawer Reveal
     const toggleDrawer = () => {
       const drawer = document.getElementById('messageDrawer');
       const open = drawer.classList.toggle('open');
@@ -3529,7 +3601,6 @@
       launchGoldFireworks(window.innerWidth * 0.5, window.innerHeight * 0.45, 50);
     });
 
-    // Fixed ONLY ♥️ Like Button -> Launches Gold-Balloon Current Year Animation
     let liked = false;
     let likeCount = 2027;
     document.getElementById('nyLikeBtn').addEventListener('click', function () {
@@ -3553,7 +3624,6 @@
       }
     });
 
-    // Repost, Bookmark, Share, Confetti &  Year Controls
     let reposted = false;
     document.getElementById('repostBtn').addEventListener('click', function () {
       reposted = !reposted;
@@ -3609,6 +3679,11 @@
       offlineLoadSong(offlineCurrentSongIndex);
     }
     attemptOfflineAutoplay();
+    setTimeout(() => {
+      if (offlineAudio.paused || offlineAudio.muted) {
+        tryPlayDefaultMp3(userUnlockedAudio);
+      }
+    }, 1200);
     updateRealTimeClock();
     fetchXProfileLiveStatus();
     setInterval(updateRealTimeClock, 1000);
@@ -3625,7 +3700,6 @@
 
     /* =====================================================================
        INLINE PWA MANIFEST, MASKABLE ICONS, SERVICE WORKER & INSTALL TOAST
-       (Follows System Theme UI via CSS Variables + __HexPWASyncTheme)
        ===================================================================== */
     (function initSingleFilePWA() {
       let manifestBlobUrl = null;
@@ -3701,11 +3775,9 @@
         } catch (_) {}
       }
 
-      // Hook into your existing notifyThemeChange()
       window.__HexPWASyncTheme = buildAndAttachManifest;
       buildAndAttachManifest();
 
-      // Register lightweight inline Service Worker for offline shell caching
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         try {
           const swCode = `
@@ -3730,7 +3802,6 @@
         } catch (_) {}
       }
 
-      // Install Notification Banner Logic
       const toast = document.getElementById('pwaInstallToast');
       const installBtn = document.getElementById('pwaInstallBtn');
       const dismissBtn = document.getElementById('pwaDismissBtn');
@@ -3782,13 +3853,11 @@
         });
       }
 
-      // iOS Safari manual install hint (does not fire beforeinstallprompt)
       const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
       if (isIos && !isStandalone && !wasDismissed) {
         setTimeout(() => showInstallToast(true), 2400);
       }
 
-      // Handle PWA shortcut deep links
       if (window.location.hash === '#portal-show') {
         setTimeout(() => { if (typeof runCharacterPortalShow === 'function') runCharacterPortalShow(); }, 900);
       } else if (window.location.hash === '#sequence') {
@@ -3796,143 +3865,6 @@
       }
     })();
   </script>
-<script>
-  /* =====================================================================
-     FIXED AUTO-LOAD & AUTO-PLAY ENGINE FOR Default.mp3
-     ===================================================================== */
-  (function fixDefaultMp3Autoplay() {
-    const RAW_MP3 = 'https://raw.githubusercontent.com/HexSleuth/Cryptic-Vibes-New-Year-Portal/main/Default.mp3';
-    const LOCAL_MP3 = './Default.mp3';
-    const CANDIDATE_URLS = [RAW_MP3, LOCAL_MP3];
-
-    // Remove CORS restriction on <audio> so raw GitHub MP3 streams without failing media-CORS checks
-    offlineAudio.removeAttribute('crossOrigin');
-    offlineAudio.preload = 'auto';
-    offlineAudio.autoplay = true;
-    offlineAudio.loop = true;
-    offlineAudio.muted = false;
-
-    let candidateIndex = 0;
-    let userUnlockedAudio = false;
-    let autoplayRetryTimer = null;
-
-    function updateAudioStatusUI(stateText, isPlaying) {
-      if (offlineSongTitle && (!offlineSongTitle.textContent || offlineSongTitle.textContent === 'No song selected')) {
-        offlineSongTitle.textContent = 'Default.mp3';
-      }
-      if (offlineSongInfo) {
-        offlineSongInfo.textContent = stateText;
-      }
-      if (offlinePlayPauseBtn) {
-        offlinePlayPauseBtn.innerHTML = isPlaying
-          ? '<i class="fa-solid fa-pause"></i>'
-          : '<i class="fa-solid fa-play"></i>';
-      }
-      offlineIsPlaying = isPlaying;
-      offlineUpdateTabTitle();
-    }
-
-    function setTrackSource(urlIndex) {
-      candidateIndex = Math.max(0, Math.min(CANDIDATE_URLS.length - 1, urlIndex));
-      const chosenUrl = CANDIDATE_URLS[candidateIndex];
-      if (offlinePlaylist && offlinePlaylist[0]) {
-        offlinePlaylist[0].url = chosenUrl;
-      }
-      offlineAudio.pause();
-      offlineAudio.src = chosenUrl;
-      offlineAudio.load();
-      syncMediaSessionMetadata({
-        name: 'Default.mp3 (New Year Portal)',
-        artwork: HEX_ALBUM_ART_DATA_URL
-      });
-    }
-
-    async function tryPlayAudio(fromGesture = false) {
-      if (!offlineAudio.src) {
-        setTrackSource(candidateIndex);
-      }
-      try {
-        offlineAudio.muted = false;
-        const playPromise = offlineAudio.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          await playPromise;
-        }
-        updateAudioStatusUI('Playing Default.mp3 • Loop Active', true);
-        return true;
-      } catch (err) {
-        // Browser autoplay policy blocked unmuted sound before first gesture:
-        // start muted (when allowed) so buffer/clock stay active, then unmute on first tap.
-        if (!fromGesture) {
-          try {
-            offlineAudio.muted = true;
-            await offlineAudio.play();
-            updateAudioStatusUI('Loaded Default.mp3 • Tap anywhere for sound', false);
-          } catch (_) {
-            updateAudioStatusUI('Ready: Default.mp3 • Tap to play', false);
-          }
-        }
-        return false;
-      }
-    }
-
-    function armFirstInteractionUnlock() {
-      const unlockHandler = async () => {
-        if (userUnlockedAudio && !offlineAudio.paused && !offlineAudio.muted) return;
-        userUnlockedAudio = true;
-        const ok = await tryPlayAudio(true);
-        if (ok) {
-          ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
-            document.removeEventListener(ev, unlockHandler, true);
-          });
-        }
-      };
-
-      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => {
-        document.addEventListener(ev, unlockHandler, { capture: true, passive: true });
-      });
-    }
-
-    // Override error fallback so raw GitHub -> ./Default.mp3 -> playlist next works reliably
-    offlineAudio.addEventListener('error', () => {
-      if (candidateIndex + 1 < CANDIDATE_URLS.length) {
-        setTrackSource(candidateIndex + 1);
-        tryPlayAudio(userUnlockedAudio);
-      } else if (offlinePlaylist.length > 1 && offlineCurrentSongIndex < offlinePlaylist.length - 1) {
-        offlineLoadSong(offlineCurrentSongIndex + 1);
-      } else {
-        updateAudioStatusUI('Default.mp3 unavailable offline', false);
-      }
-    }, true);
-
-    offlineAudio.addEventListener('canplay', () => {
-      if (offlineIsPlaying || offlineAudio.autoplay) {
-        tryPlayAudio(userUnlockedAudio);
-      }
-    });
-
-    offlineAudio.addEventListener('playing', () => {
-      if (!offlineAudio.muted) {
-        updateAudioStatusUI('Playing Default.mp3 • Live', true);
-      }
-    });
-
-    // Expose a clean global helper for buttons or Sequence Overlay
-    window.forcePlayDefaultMp3 = () => tryPlayAudio(true);
-
-    // Replace initial boot call
-    clearTimeout(autoplayRetryTimer);
-    setTrackSource(0);
-    armFirstInteractionUnlock();
-    tryPlayAudio(false);
-
-    // Short retry once page/SW finishes settling
-    autoplayRetryTimer = setTimeout(() => {
-      if (offlineAudio.paused || offlineAudio.muted) {
-        tryPlayAudio(userUnlockedAudio);
-      }
-    }, 1200);
-  })();
-</script>
 <script>
 // Disable right-click
 document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -3942,7 +3874,6 @@ function ctrlShiftKey(e, keyCode) {
 }
 
 document.onkeydown = (e) => {
-  // Disable F12, Ctrl + Shift + I, Ctrl + Shift + J, Ctrl + U
   if (
     event.keyCode === 123 ||
     ctrlShiftKey(e, 'I') ||
@@ -3966,14 +3897,9 @@ document.onkeydown = (e) => {
 (function (window, document) {
   'use strict';
 
-  /* Idempotent install — loading the script twice is a no-op. */
   if (window.XSSGuard && window.HexGuard) return;
 
-  /* ======================================================================
-     PART 1 — ALLOW-LIST XSS SANITIZER
-     ====================================================================== */
   var XSSGuard = (function () {
-
     var ALLOWED_TAGS = new Set([
       'a','abbr','b','bdi','bdo','blockquote','br','caption','cite','code',
       'col','colgroup','dd','del','details','dfn','div','dl','dt','em',
@@ -4009,8 +3935,6 @@ document.onkeydown = (e) => {
     var ATTR_NAME    = /^[a-z][a-z0-9-]*$/;
     var CTRL_CHARS   = /[\u0000-\u0020\u007f-\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]/g;
 
-    /* Strip control / zero-width characters used to smuggle "java\nscript:"
-       style schemes past naive filters. */
     function compact(v) { return String(v).replace(CTRL_CHARS, ''); }
 
     function isSafeURL(value, allowDataImage) {
@@ -4024,10 +3948,7 @@ document.onkeydown = (e) => {
     }
 
     function cleanNode(node, doc) {
-      /* Text is always safe once re-serialised. */
       if (node.nodeType === 3) return doc.createTextNode(node.nodeValue);
-
-      /* Comments, CDATA, processing instructions — drop. */
       if (node.nodeType !== 1) return null;
 
       var tag = node.tagName.toLowerCase();
@@ -4042,9 +3963,9 @@ document.onkeydown = (e) => {
           var name  = attrs[i].name.toLowerCase();
           var value = attrs[i].value;
 
-          if (!ATTR_NAME.test(name)) continue;                // weird names
-          if (name.indexOf('on') === 0) continue;             // onerror, onload, …
-          if (name === 'style') continue;                     // css exfil surface
+          if (!ATTR_NAME.test(name)) continue;
+          if (name.indexOf('on') === 0) continue;
+          if (name === 'style') continue;
           if (!ALLOWED_ATTRS.has(name) &&
               name.indexOf('aria-') !== 0 &&
               name.indexOf('data-') !== 0) continue;
@@ -4052,7 +3973,7 @@ document.onkeydown = (e) => {
           if (URL_ATTRS.has(name) &&
               !isSafeURL(value, tag === 'img' && name === 'src')) continue;
 
-          try { target.setAttribute(name, value); } catch (e) { /* ignore */ }
+          try { target.setAttribute(name, value); } catch (e) {}
         }
 
         if (tag === 'a' && target.getAttribute('href')) {
@@ -4074,11 +3995,6 @@ document.onkeydown = (e) => {
       return target;
     }
 
-    /**
-     * Sanitize untrusted HTML.
-     * @param {string} dirty
-     * @returns {string} safe HTML
-     */
     function sanitize(dirty) {
       if (dirty == null) return '';
       var doc = new DOMParser().parseFromString(
@@ -4093,11 +4009,6 @@ document.onkeydown = (e) => {
       return out.innerHTML;
     }
 
-    /**
-     * Sanitize and return a detached element ready to insert.
-     * @param {string} dirty
-     * @returns {HTMLElement}
-     */
     function sanitizeToElement(dirty) {
       var holder = document.createElement('div');
       holder.innerHTML = sanitize(dirty);
@@ -4113,21 +4024,17 @@ document.onkeydown = (e) => {
     };
   })();
 
-  /* ======================================================================
-     PART 2 — RUNTIME HARDENING
-     ====================================================================== */
   var HexGuard = (function () {
-
     var config = {
-      autoStart:        true,        // boot on DOMContentLoaded
-      profile:          'balanced',  // 'balanced' | 'strict'
+      autoStart:        true,
+      profile:          'balanced',
       hotkeys:          true,
       contextMenu:      true,
       drag:             true,
       selection:        true,
-      consoleBlackout:  false,       // off — SDR apps log status here
-      devtoolsDetect:   'log',       // 'off' | 'log' | 'punish'
-      sourceNoise:      false,       // off — mutates the live DOM
+      consoleBlackout:  false,
+      devtoolsDetect:   'log',
+      sourceNoise:      false,
       punishWindowMs:   60000,
       punishStrikes:    3
     };
@@ -4142,7 +4049,6 @@ document.onkeydown = (e) => {
     var listeners = [];
     var punishState = { last: 0, strikes: 0 };
 
-    /* --------------------------------------------------------- utilities */
     function nowStr() {
       var d = new Date();
       return String(d.getHours()).padStart(2, '0') + ':' +
@@ -4153,7 +4059,7 @@ document.onkeydown = (e) => {
     function emit(type, detail) {
       try {
         document.dispatchEvent(new CustomEvent('hexguard:' + type, { detail: detail }));
-      } catch (e) { /* ignore */ }
+      } catch (e) {}
     }
 
     function log(msg, level) {
@@ -4189,7 +4095,6 @@ document.onkeydown = (e) => {
       listeners.push({ target: target, type: type, handler: handler, options: options });
     }
 
-    /* ------------------------------------------------------------ punish */
     function punish(reason) {
       var t = Date.now();
       if (t - punishState.last < config.punishWindowMs) {
@@ -4207,11 +4112,10 @@ document.onkeydown = (e) => {
         try {
           document.documentElement.innerHTML = '';
           window.location.reload();
-        } catch (e) { /* ignore */ }
+        } catch (e) {}
       }
     }
 
-    /* ------------------------------------------------------ DevTools watch */
     function startAntiDevTools() {
       if (status.devtools || config.devtoolsDetect === 'off') return;
       status.devtools = true;
@@ -4223,7 +4127,6 @@ document.onkeydown = (e) => {
       function tick() {
         if (document.hidden) return;
 
-        /* Spoof detection: primitives we rely on were patched. */
         if (!isNative(Date.now) ||
             !isNative(window.eval) ||
             !isNative(Function.prototype.toString)) {
@@ -4232,7 +4135,6 @@ document.onkeydown = (e) => {
           return;
         }
 
-        /* `debugger` only pauses when a debugger is attached. */
         var t0 = performance.now();
         // eslint-disable-next-line no-debugger
         debugger;
@@ -4258,7 +4160,6 @@ document.onkeydown = (e) => {
       log('DevTools watchdog started');
     }
 
-    /* -------------------------------------------------------------- hotkeys */
     function startHotkeys() {
       if (status.hotkeys || !config.hotkeys) return;
       status.hotkeys = true;
@@ -4285,7 +4186,6 @@ document.onkeydown = (e) => {
       addListener(document, 'keydown', function (ev) {
         for (var i = 0; i < BLOCKED.length; i++) {
           if (match(ev, BLOCKED[i])) {
-            /* preventDefault only — the app's own handlers still fire. */
             ev.preventDefault();
             log('blocked hotkey ' + BLOCKED[i].label);
             return;
@@ -4296,7 +4196,6 @@ document.onkeydown = (e) => {
       log('hotkey lockdown active');
     }
 
-    /* -------------------------------------------------------- context menu */
     function startContextMenu() {
       if (status.contextMenu || !config.contextMenu) return;
       status.contextMenu = true;
@@ -4307,7 +4206,6 @@ document.onkeydown = (e) => {
       }, true);
     }
 
-    /* --------------------------------------------------------------- drag */
     function startDrag() {
       if (status.drag || !config.drag) return;
       status.drag = true;
@@ -4317,7 +4215,6 @@ document.onkeydown = (e) => {
       }, true);
     }
 
-    /* ---------------------------------------------------------- selection */
     function startSelection() {
       if (status.selection || !config.selection) return;
       status.selection = true;
@@ -4327,7 +4224,6 @@ document.onkeydown = (e) => {
       }, true);
     }
 
-    /* ------------------------------------------------------------ console */
     function startConsoleBlackout() {
       if (status.console || !config.consoleBlackout) return;
       status.console = true;
@@ -4338,12 +4234,11 @@ document.onkeydown = (e) => {
         'profile','profileEnd','count','countReset'
       ];
       for (var i = 0; i < methods.length; i++) {
-        try { console[methods[i]] = noop; } catch (e) { /* frozen console */ }
+        try { console[methods[i]] = noop; } catch (e) {}
       }
       log('console output blacked out');
     }
 
-    /* -------------------------------------------------------- source noise */
     var NOISE_SKIP = new Set([
       'script','style','link','meta','title','textarea','input','select',
       'option','iframe','canvas','svg','template','video','audio','picture',
@@ -4375,11 +4270,11 @@ document.onkeydown = (e) => {
         var ac = rnd(3, 10);
         for (var a = 0; a < ac; a++) {
           try { el.setAttribute(rndStr(6, 12), Math.random() < 0.5 ? rndStr(2, 8) : ''); }
-          catch (e) { /* invalid name, ignore */ }
+          catch (e) {}
         }
         var cc = rnd(1, 3);
         for (var k = 0; k < cc; k++) {
-          try { el.classList.add(rndStr(6, 20)); } catch (e) { /* ignore */ }
+          try { el.classList.add(rndStr(6, 20)); } catch (e) {}
         }
       }
     }
@@ -4387,7 +4282,7 @@ document.onkeydown = (e) => {
     function startSourceNoise() {
       if (status.sourceNoise || !config.sourceNoise) return;
       status.sourceNoise = true;
-      var run = function () { try { applyNoise(); } catch (e) { /* never break page */ } };
+      var run = function () { try { applyNoise(); } catch (e) {} };
       if (typeof window.requestIdleCallback === 'function') {
         window.requestIdleCallback(run, { timeout: 2000 });
       } else {
@@ -4396,7 +4291,6 @@ document.onkeydown = (e) => {
       log('DOM source noise scheduled');
     }
 
-    /* ----------------------------------------------------------- lifecycle */
     function start(profile) {
       if (profile === 'strict') {
         config.profile = 'strict';
@@ -4421,7 +4315,7 @@ document.onkeydown = (e) => {
       timers.length = 0;
       for (var j = 0; j < listeners.length; j++) {
         var l = listeners[j];
-        try { l.target.removeEventListener(l.type, l.handler, l.options); } catch (e) { /* ignore */ }
+        try { l.target.removeEventListener(l.type, l.handler, l.options); } catch (e) {}
       }
       listeners.length = 0;
       status.started = false;
@@ -4441,9 +4335,6 @@ document.onkeydown = (e) => {
     };
   })();
 
-  /* ======================================================================
-     PART 3 — EXPORT + AUTO-BOOT
-     ====================================================================== */
   window.XSSGuard = XSSGuard;
   window.HexGuard = HexGuard;
 
@@ -4468,6 +4359,9 @@ if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)){
     return false;
 }
 if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)){
     return false;
 }
 if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)){
