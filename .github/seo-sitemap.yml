@@ -1,0 +1,55 @@
+name: Auto-Generate Sitemap & Robots
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate sitemap.xml and robots.txt
+        run: |
+          if [ -f CNAME ] && [ -s CNAME ]; then
+            DOMAIN=$(head -n 1 CNAME | tr -d '[:space:]')
+            BASE_URL="https://${DOMAIN}"
+          elif [ "${{ github.event.repository.name }}" = "${{ github.repository_owner }}.github.io" ]; then
+            BASE_URL="https://${{ github.repository_owner }}.github.io"
+          else
+            BASE_URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          fi
+
+          # Generate robots.txt
+          printf "User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" "${BASE_URL}" > robots.txt
+
+          # Generate sitemap.xml
+          echo '<?xml version="1.0" encoding="UTF-8"?>' > sitemap.xml
+          echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' >> sitemap.xml
+
+          TODAY=$(date +%Y-%m-%d)
+          find . -type f -name "*.html" ! -name "404.html" ! -path "./.git/*" ! -path "./node_modules/*" | sed 's|^\./||' | sort | while read -r file; do
+            if [ "$file" = "index.html" ]; then
+              URL="${BASE_URL}/"
+            else
+              CLEAN_PATH=$(echo "$file" | sed 's|/index\.html$|/|')
+              URL="${BASE_URL}/${CLEAN_PATH}"
+            fi
+            echo "  <url><loc>${URL}</loc><lastmod>${TODAY}</lastmod></url>" >> sitemap.xml
+          done
+
+          echo '</urlset>' >> sitemap.xml
+
+      - name: Commit and push SEO files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sitemap.xml robots.txt
+          git diff --staged --quiet || git commit -m "Auto-update sitemap.xml and robots.txt"
+          git push
