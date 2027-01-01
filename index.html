@@ -458,9 +458,14 @@
       border-radius: 50%;
       display: block;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: gifPortalPulse 3.8s ease-in-out infinite;
+    }
+    @keyframes gifPortalPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: brightness(1) saturate(1.05); }
+      50% { transform: scale(1.07) rotate(1.5deg); filter: brightness(1.12) saturate(1.22); }
     }
     .avatar-cutout-ring.climbing .avatar-media {
-      animation: climbOut 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: climbOut 1.35s cubic-bezier(0.22, 1, 0.36, 1), gifPortalPulse 3.8s ease-in-out infinite 1.35s;
     }
     @keyframes climbOut {
       0% { transform: scale(0.35) rotate(-18deg) translateY(30px); filter: brightness(0.3); }
@@ -1461,7 +1466,7 @@
             <div class="blackhole-vortex"></div>
             <div class="avatar-cutout-ring climbing" id="avatarRing">
               <div class="avatar-hole" id="avatarHole">
-                <img id="profileGifImg" class="avatar-media" src="1000233699.gif" alt="✵Cryptic☥Vibes✵ HEX RADIO Avatar" />
+                <img id="profileGifImg" class="avatar-media" src="https://raw.githubusercontent.com/HexSleuth/Cryptic-Vibes-New-Year-Portal/main/1798805108543.png" alt="✵Cryptic☥Vibes✵ HEX RADIO Avatar" />
                 <canvas id="fallbackAvatarCanvas" class="avatar-media" width="180" height="180" style="display:none;"></canvas>
               </div>
               <span class="avatar-upload-badge" id="uploadTrigger" title="Upload custom profile GIF/Pic">
@@ -1566,7 +1571,7 @@
         </div>
         <div class="post-row">
           <div class="post-avatar" id="postAvatarWrap">
-            <img id="postGifImg" src="1000233699.gif" alt="Avatar" />
+            <img id="postGifImg" src="https://raw.githubusercontent.com/HexSleuth/Cryptic-Vibes-New-Year-Portal/main/1798805108543.png" alt="Avatar" />
             <canvas id="postFallbackCanvas" width="84" height="84" style="display:none;"></canvas>
           </div>
           <div class="post-body">
