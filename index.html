@@ -1,0 +1,4391 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="black">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HEX AI Portal" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <title>✵Cryptic☥Vibes✵ (@999xAURA) — New Year Portal</title>
+
+  <!-- Font Awesome 6 Free Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    :root {
+      --p: #4b6bfb; --pc: #ffffff;
+      --s: #7b92b2; --sc: #ffffff;
+      --a: #67cba0; --ac: #0b0d12;
+      --n: #181a2a; --nc: #ffffff;
+      --b1: #000000; --b2: #0d0d0d; --b3: #1a1a1a; --bc: #ffffff;
+      --gold: #ffd700;
+      --gold-deep: #f59e0b;
+      --gold-glow: rgba(255, 215, 0, 0.72);
+      --x-blue: #1d9bf0;
+      --x-pink: #f91880;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--b1);
+      color: var(--bc);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Fullscreen FX Canvases */
+    #fxCanvas, #sparkleCanvas, #xLikeAnimCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #sparkleCanvas { z-index: 40; }
+    #fxCanvas { z-index: 90; }
+    #xLikeAnimCanvas { z-index: 115; }
+
+    /* Blackout Wall Outer Backdrop */
+    .stage-shell {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--p) 18%, transparent), transparent 55%),
+        var(--b1);
+      padding-bottom: 84px;
+    }
+    .stage-shell.blackout-wall {
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255, 215, 0, 0.08), transparent 55%),
+        #000000;
+    }
+
+    /* Mobile-First X Profile Frame */
+    .x-app {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--b1);
+      border-left: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+      border-right: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+    .stage-shell.blackout-wall .x-app {
+      background: #050507;
+      color: #f5f7fa;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Fairy Lights Border Frame */
+    .fairy-lights-wrap {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .fairy-lights-wrap.on { opacity: 1; }
+    .fairy-strand {
+      position: absolute;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .fairy-strand.top {
+      top: 0; left: 0; right: 0; height: 18px;
+      border-top: 2px solid rgba(255, 215, 130, 0.35);
+    }
+    .fairy-strand.left {
+      top: 16px; bottom: 72px; left: 0; width: 16px;
+      flex-direction: column;
+      border-left: 2px solid rgba(255, 215, 130, 0.28);
+    }
+    .fairy-strand.right {
+      top: 16px; bottom: 72px; right: 0; width: 16px;
+      flex-direction: column;
+      border-right: 2px solid rgba(255, 215, 130, 0.28);
+    }
+    .bulb {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #fff3b0;
+      box-shadow: 0 0 6px #ffd166, 0 0 14px #ffb703, 0 0 22px rgba(255, 183, 3, 0.8);
+      animation: twinkle 1.9s ease-in-out infinite alternate;
+    }
+    .bulb:nth-child(odd) { animation-delay: 0.4s; background: #ffe599; }
+    .bulb:nth-child(3n) { animation-delay: 0.9s; background: #fff9db; }
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.22); }
+    }
+
+    /* Sticky Top X Nav Bar */
+    .x-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: color-mix(in srgb, var(--b1) 82%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid color-mix(in srgb, var(--bc) 10%, transparent);
+    }
+    .stage-shell.blackout-wall .x-topbar {
+      background: rgba(5, 5, 7, 0.84);
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--bc) 15%, transparent);
+      background: color-mix(in srgb, var(--b2) 85%, transparent);
+      color: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    .icon-btn:hover { transform: scale(1.06); border-color: var(--p); }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.active-glow {
+      border-color: var(--gold);
+      color: var(--gold);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.45);
+    }
+    .topbar-title { min-width: 0; }
+    .topbar-name {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-sub { font-size: 12px; opacity: 0.65; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; }
+
+    /* Real-Time Timestamp &  New Year Ticker Bar */
+    .realtime-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: linear-gradient(90deg,
+        color-mix(in srgb, var(--p) 18%, var(--b2)),
+        color-mix(in srgb, var(--a) 16%, var(--b2)));
+      border-bottom: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+      font-size: 12px;
+    }
+    .stage-shell.blackout-wall .realtime-bar {
+      background: linear-gradient(90deg, rgba(255, 215, 0, 0.12), rgba(29, 155, 240, 0.12));
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+    .rt-clock {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .rt-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulseDot 1.4s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+    .rt-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1px solid color-mix(in srgb, var(--bc) 20%, transparent);
+      background: color-mix(in srgb, var(--b1) 75%, transparent);
+      color: inherit;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .pill-btn.gold {
+      background: linear-gradient(135deg, #ffd700, #f59e0b);
+      color: #111;
+      border-color: transparent;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+    }
+
+    /* Upgraded Realtime X.com/999xAURA Live Status & Following/Followers Bar */
+    .live-x-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(29, 155, 240, 0.12);
+      border-bottom: 1px solid rgba(29, 155, 240, 0.28);
+      font-size: 11px;
+    }
+    .live-x-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .live-x-badge {
+      background: #22c55e;
+      color: #04130a;
+      font-weight: 900;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .live-x-badge.fetching {
+      background: #facc15;
+      color: #1a1200;
+    }
+    .live-x-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0.94;
+    }
+    .live-x-text a {
+      color: #38bdf8;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .spin { animation: faSpin 0.9s linear infinite; }
+    @keyframes faSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Profile Banner (HEXAI ALL-IN-ONE PWA) */
+    .profile-banner {
+      position: relative;
+      height: 155px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(29, 155, 240, 0.35), transparent 60%),
+        radial-gradient(circle at 18% 80%, rgba(168, 85, 247, 0.35), transparent 55%),
+        radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.28), transparent 55%),
+        linear-gradient(135deg, #070b1a 0%, #0d1b3d 50%, #080c18 100%);
+      border-bottom: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+    }
+    .banner-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .banner-content {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 16px;
+      color: #fff;
+    }
+    .banner-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      text-shadow: 0 2px 14px rgba(56, 189, 248, 0.65);
+    }
+    .banner-sub {
+      margin-top: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.38);
+      border: 1px solid rgba(165, 180, 252, 0.45);
+      letter-spacing: 0.6px;
+    }
+    .banner-chips {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .banner-chip {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .banner-ny-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 4;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.68);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.35);
+    }
+
+    /* Profile Header + Swirling Cosmic Black Hole Portal */
+    .profile-section {
+      padding: 0 16px 14px;
+      position: relative;
+    }
+    .avatar-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-top: -54px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 5;
+    }
+    .blackhole-wrap {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .blackhole-vortex {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      background:
+        conic-gradient(from 0deg,
+          rgba(56, 189, 248, 0.0),
+          rgba(56, 189, 248, 0.78),
+          rgba(99, 102, 241, 0.85),
+          rgba(14, 165, 233, 0.15),
+          rgba(168, 85, 247, 0.7),
+          rgba(56, 189, 248, 0.0));
+      filter: blur(5px);
+      animation: spinVortex 3.6s linear infinite;
+      pointer-events: none;
+    }
+    .blackhole-vortex::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #000000 58%, rgba(56, 189, 248, 0.45) 85%, transparent 100%);
+    }
+    @keyframes spinVortex {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .avatar-cutout-ring {
+      position: relative;
+      z-index: 2;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(from 0deg, #38bdf8, #818cf8, var(--gold), #38bdf8);
+      box-shadow: 0 0 0 4px #000000, 0 0 28px rgba(56, 189, 248, 0.65);
+      overflow: visible;
+    }
+    .avatar-hole {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #000000;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .avatar-media {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .avatar-cutout-ring.climbing .avatar-media {
+      animation: climbOut 1.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes climbOut {
+      0% { transform: scale(0.35) rotate(-18deg) translateY(30px); filter: brightness(0.3); }
+      50% { transform: scale(1.16) rotate(4deg) translateY(-8px); filter: brightness(1.2); }
+      100% { transform: scale(1) rotate(0deg) translateY(0); filter: brightness(1); }
+    }
+    .avatar-upload-badge {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--p);
+      color: var(--pc);
+      border: 2px solid var(--b1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+      z-index: 4;
+    }
+
+    .profile-top-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-bottom: 8px;
+    }
+
+    /* Follow -> Following Upgraded Button */
+    .follow-btn {
+      position: relative;
+      min-width: 112px;
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--bc);
+      background: var(--bc);
+      color: var(--b1);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .stage-shell.blackout-wall .follow-btn {
+      border-color: #fff;
+      background: #fff;
+      color: #000;
+    }
+    .follow-btn.following {
+      background: transparent;
+      color: var(--gold);
+      border-color: var(--gold);
+      box-shadow: 0 0 16px rgba(255, 215, 0, 0.32);
+    }
+    .follow-btn:active { transform: scale(0.94); }
+
+    /* =====================================================================
+       ANIMATED CHARACTER & ORANGE CAT ACTOR STAGE
+       ===================================================================== */
+    .actor-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 105;
+      pointer-events: none;
+      transform: translate3d(-200px, -200px, 0) scale(0.3);
+      opacity: 0;
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+    .actor-layer.visible { opacity: 1; }
+    .actor-duo {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.72));
+    }
+    .actor-speech {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #111827, #1e1b4b);
+      color: #fef3c7;
+      border: 1.5px solid var(--gold);
+      border-radius: 14px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 18px rgba(255, 215, 0, 0.38);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .actor-speech.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .actor-speech::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -6px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: var(--gold) transparent transparent transparent;
+    }
+    .chibi-wizard {
+      width: 66px;
+      height: 86px;
+      animation: chibiBob 1.3s ease-in-out infinite;
+    }
+    .orange-cat {
+      width: 48px;
+      height: 54px;
+      animation: catBob 1.5s ease-in-out infinite 0.25s;
+    }
+    @keyframes chibiBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes catBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    /* Profile Identity */
+    .display-name {
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.25;
+    }
+    .verified-badge { color: var(--x-blue); font-size: 17px; }
+    .handle { font-size: 14px; opacity: 0.62; margin-bottom: 10px; }
+    .bio { font-size: 14px; line-height: 1.48; margin-bottom: 10px; }
+    .bio-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 13px;
+      opacity: 0.78;
+      margin-bottom: 10px;
+    }
+    .bio-meta a { color: var(--p); text-decoration: none; font-weight: 600; }
+    .bio-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+    /* Realtime Following & Followers Stat Cards */
+    .follow-stats {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--bc) 6%, transparent);
+      border: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .stat-pill.updated {
+      border-color: #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.38);
+    }
+    .stat-pill strong { font-weight: 900; font-variant-numeric: tabular-nums; }
+    .stat-pill span { opacity: 0.72; font-size: 13px; }
+    .stat-live-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+    .stat-loading {
+      opacity: 0.45;
+      animation: shimmerPulse 1s ease-in-out infinite alternate;
+    }
+    @keyframes shimmerPulse {
+      from { opacity: 0.35; }
+      to { opacity: 0.9; }
+    }
+
+    /* Action Row + Sliding Cardboard Message Drawer */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .x-outline-btn {
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--bc) 24%, transparent);
+      background: color-mix(in srgb, var(--b2) 80%, transparent);
+      color: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.22s ease;
+    }
+    .x-outline-btn:hover {
+      border-color: var(--p);
+      background: color-mix(in srgb, var(--p) 14%, var(--b2));
+    }
+
+    /* Cardboard Message Drawer Track */
+    .message-drawer-shell {
+      position: relative;
+      border-radius: 14px;
+      border: 1.5px dashed color-mix(in srgb, var(--gold) 55%, transparent);
+      background: linear-gradient(180deg, rgba(255, 215, 0, 0.08), rgba(0, 0, 0, 0.22));
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .drawer-trigger {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--p) 25%, var(--b2)), var(--b3));
+      color: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+    .stage-shell.blackout-wall .drawer-trigger {
+      background: linear-gradient(135deg, #1b1b22, #101016);
+      color: #fff;
+    }
+    .drawer-trigger-left { display: flex; align-items: center; gap: 9px; }
+    .drawer-handle-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 215, 0, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(255, 215, 0, 0.45);
+    }
+    .drawer-reveal {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, padding 0.4s ease;
+      padding: 0 14px;
+    }
+    .message-drawer-shell.open .drawer-reveal {
+      max-height: 240px;
+      opacity: 1;
+      padding: 14px;
+    }
+    .lookalike-stage {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 215, 0, 0.32);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .lookalike-avatar {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffd700, #f59e0b 55%, #1e1b4b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 22px rgba(255, 215, 0, 0.45);
+      transform: translateY(24px) scale(0.75);
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .message-drawer-shell.open .lookalike-avatar { transform: translateY(0) scale(1); }
+    .year-headband {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, #ffd700, #fff3b0, #f59e0b);
+      color: #111;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+      white-space: nowrap;
+    }
+    .lookalike-shades { font-size: 26px; color: #111; }
+    .lookalike-copy h4 { font-size: 14px; font-weight: 800; color: var(--gold); margin-bottom: 3px; }
+    .lookalike-copy p { font-size: 12px; opacity: 0.86; line-height: 1.4; margin-bottom: 8px; }
+
+    /* Profile Tabs */
+    .x-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+    }
+    .x-tab {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.62;
+      padding: 12px 4px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .x-tab.active { opacity: 1; }
+    .x-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--p);
+    }
+
+    /* Pinned New Year Post */
+    .x-post {
+      padding: 12px 16px 16px;
+      border-bottom: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+    }
+    .pinned-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.65;
+      margin: 0 0 8px 34px;
+    }
+    .post-row { display: flex; gap: 11px; }
+    .post-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1.5px solid var(--gold);
+      background: #0a0a10;
+    }
+    .post-avatar img, .post-avatar canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .post-body { flex: 1; min-width: 0; }
+    .post-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+    .post-header .name { font-weight: 800; }
+    .post-header .meta { opacity: 0.6; font-size: 13px; }
+    .post-text { font-size: 14px; line-height: 1.45; margin-bottom: 10px; }
+
+    /* New Year Live Fireworks Card inside Pinned Post */
+    .ny-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 230px;
+      background: radial-gradient(circle at 50% 45%, #1c1505 0%, #09080c 60%, #030305 100%);
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px 14px;
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 40px rgba(255, 215, 0, 0.12);
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ny-card:hover {
+      border-color: var(--gold);
+      box-shadow: inset 0 0 46px rgba(255, 215, 0, 0.22), 0 0 24px color-mix(in srgb, var(--p) 35%, transparent);
+    }
+    .ny-card.fx-active {
+      transform: scale(1.012);
+      border-color: var(--a);
+    }
+    #cardFireworks {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .ny-card-inner { position: relative; z-index: 3; }
+    .ny-status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 215, 0, 0.15);
+      border: 1px solid rgba(255, 215, 0, 0.48);
+      color: #ffe58f;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .ny-headline {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: 1.5px;
+      background: linear-gradient(180deg, #fffbe6 0%, #ffd700 48%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255, 215, 0, 0.55));
+    }
+    .ny-year-big {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      color: #fff8dc;
+      text-shadow: 0 0 12px #ffd700, 0 0 28px #f59e0b;
+      margin-top: 2px;
+    }
+    .ny-countdown-sub {
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(255, 244, 214, 0.85);
+      font-weight: 600;
+    }
+
+    /* Post Engagement Bar + Clean ONLY ♥️ Like Button */
+    .post-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding-top: 4px;
+    }
+    .post-action-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.72;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .post-action-btn:hover { opacity: 1; background: color-mix(in srgb, var(--bc) 8%, transparent); }
+
+    /* Fixed: ONLY ♥️ Button */
+    .x-ny-like-btn {
+      position: relative;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: inherit;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: visible;
+    }
+    .x-ny-like-btn:hover {
+      color: var(--x-pink);
+      background: rgba(249, 24, 128, 0.1);
+    }
+    .x-ny-like-btn .heart-ico {
+      font-size: 17px;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.25s ease, filter 0.25s ease;
+    }
+    .x-ny-like-btn.liked {
+      color: var(--x-pink);
+      background: rgba(249, 24, 128, 0.12);
+      border-color: rgba(249, 24, 128, 0.4);
+      box-shadow: 0 0 16px rgba(249, 24, 128, 0.35);
+    }
+    .x-ny-like-btn.liked .heart-ico {
+      color: var(--x-pink);
+      filter: drop-shadow(0 0 8px rgba(249, 24, 128, 0.9)) drop-shadow(0 0 12px rgba(255, 215, 0, 0.55));
+      animation: heartPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.65) rotate(-10deg); }
+      70% { transform: scale(0.92) rotate(6deg); }
+      100% { transform: scale(1.12) rotate(0); }
+    }
+
+    /* Floating Year / Happy New Year Pop Text */
+    .floating-ny-text {
+      position: fixed;
+      z-index: 120;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 18px;
+      color: #ffd700;
+      text-shadow: 0 0 12px rgba(255, 215, 0, 0.9), 0 2px 6px rgba(0, 0, 0, 0.8);
+      animation: floatUpFade 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -18px) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -110px) scale(1.02); }
+    }
+
+    /* 1, 2, 3 -> New Year Fullscreen Sequence Overlay */
+    .sequence-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    .sequence-overlay.show { display: flex; }
+    .seq-number {
+      font-size: 112px;
+      font-weight: 900;
+      line-height: 1;
+      background: linear-gradient(180deg, #fffbe6, #ffd700 55%, #f59e0b);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 32px rgba(255, 215, 0, 0.85));
+      animation: seqPop 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .seq-caption {
+      margin-top: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fef3c7;
+      letter-spacing: 1px;
+    }
+    @keyframes seqPop {
+      0% { opacity: 0; transform: scale(0.35); }
+      55% { opacity: 1; transform: scale(1.15); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Bottom Mobile X Navigation Bar */
+    .x-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 45;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 10px 6px;
+      background: color-mix(in srgb, var(--b1) 90%, transparent);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+    }
+    .stage-shell.blackout-wall .x-bottom-nav {
+      background: rgba(5, 5, 7, 0.92);
+      border-top-color: rgba(255, 255, 255, 0.12);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: inherit;
+      opacity: 0.7;
+      font-size: 19px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+      transition: transform 0.18s ease, opacity 0.2s ease, color 0.2s ease;
+    }
+    .nav-item.active, .nav-item:hover { opacity: 1; color: var(--p); transform: translateY(-1px); }
+
+    /* Floating Compose / Celebrate FAB */
+    .x-fab {
+      position: fixed;
+      bottom: 68px;
+      right: max(16px, calc(50% - 224px));
+      z-index: 46;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #f97316, #ffd700);
+      color: #111;
+      font-size: 21px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s ease;
+    }
+    .x-fab:hover { transform: scale(1.08) rotate(12deg); }
+
+    /* =====================================================================
+       THEME PANEL MODAL (70+ SWATCHES + CUSTOM COLOR PICKERS)
+       ===================================================================== */
+    #themePanel {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    #themePanel.open { display: flex; }
+    .theme-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 86vh;
+      background: var(--b1);
+      color: var(--bc);
+      border-radius: 22px 22px 0 0;
+      border: 1px solid color-mix(in srgb, var(--bc) 16%, transparent);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    }
+    .theme-sheet-header {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+    }
+    .theme-sheet-header h3 { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .theme-sheet-body { padding: 14px 16px 22px; overflow-y: auto; }
+    #themeGallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+    .theme-card {
+      border-radius: 12px;
+      border: 1.5px solid color-mix(in srgb, var(--bc) 14%, transparent);
+      background: var(--b2);
+      padding: 8px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease;
+    }
+    .theme-card:hover { transform: translateY(-2px); border-color: var(--p); }
+    .theme-card.active {
+      border-color: var(--p);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--p) 35%, transparent);
+    }
+    .swatch-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      height: 18px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .theme-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+    .theme-label .check { opacity: 0; color: var(--p); font-weight: 900; }
+    .theme-card.active .theme-label .check { opacity: 1; }
+
+    .custom-colors-box {
+      background: var(--b2);
+      border: 1px solid color-mix(in srgb, var(--bc) 12%, transparent);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .custom-colors-box h4 { font-size: 13px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 7px; }
+    .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .color-field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--b1);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .color-field input[type="color"] { width: 28px; height: 24px; border: none; background: none; cursor: pointer; }
+    .custom-actions { display: flex; gap: 8px; }
+    .btn-primary {
+      flex: 1; height: 38px; border-radius: 10px; border: none;
+      background: var(--p); color: var(--pc); font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn-secondary {
+      height: 38px; padding: 0 14px; border-radius: 10px;
+      border: 1px solid color-mix(in srgb, var(--bc) 20%, transparent);
+      background: var(--b3); color: var(--bc); font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+
+    /* =====================================================================
+       PWA INSTALL NOTIFICATION (FOLLOWS SYSTEM THEME UI)
+       ===================================================================== */
+    #pwaInstallToast {
+      position: fixed;
+      left: 50%;
+      bottom: 68px;
+      transform: translateX(-50%) translateY(140%);
+      width: min(calc(100% - 24px), 456px);
+      z-index: 180;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--b2) 94%, transparent);
+      color: var(--bc);
+      border: 1.5px solid color-mix(in srgb, var(--p) 55%, transparent);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52), 0 0 18px color-mix(in srgb, var(--p) 25%, transparent);
+      backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, background 0.3s ease, border-color 0.3s ease;
+    }
+    #pwaInstallToast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .pwa-toast-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--p), var(--a));
+      color: var(--pc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--p) 45%, transparent);
+    }
+    .pwa-toast-copy {
+      flex: 1;
+      min-width: 0;
+    }
+    .pwa-toast-title {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pwa-toast-desc {
+      font-size: 11px;
+      opacity: 0.78;
+      line-height: 1.3;
+    }
+    .pwa-toast-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pwa-install-btn {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: var(--p);
+      color: var(--pc);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.16s ease, filter 0.2s ease;
+    }
+    .pwa-install-btn:hover { filter: brightness(1.08); }
+    .pwa-install-btn:active { transform: scale(0.95); }
+    .pwa-dismiss-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--bc) 18%, transparent);
+      background: color-mix(in srgb, var(--b3) 80%, transparent);
+      color: var(--bc);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Continuous Sparkles, Fireworks/Confetti & Gold-Balloon Year Animation Canvases -->
+  <canvas id="sparkleCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+  <canvas id="xLikeAnimCanvas"></canvas>
+
+  <!-- Animated HEX AI Character + Orange Cat Actor Layer -->
+  <div id="actorLayer" class="actor-layer" aria-hidden="true">
+    <div class="actor-duo">
+      <div id="actorSpeech" class="actor-speech">✨ Happy New Year 2027! ✨</div>
+
+      <!-- Animated Chibi HEX AI Character SVG -->
+      <svg class="chibi-wizard" viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 44 C14 26, 28 8, 50 10 C72 8, 86 26, 78 44 C75 34, 65 26, 50 26 C35 26, 25 34, 22 44 Z" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+        <path d="M30 14 L38 24 L46 8 L54 22 L66 10 L68 26 L80 20" fill="#1e293b"/>
+        <circle cx="50" cy="44" r="21" fill="#fde2c4"/>
+        <ellipse cx="42" cy="45" rx="4.2" ry="5" fill="#111827"/>
+        <ellipse cx="58" cy="45" rx="4.2" ry="5" fill="#111827"/>
+        <circle cx="43.5" cy="43.2" r="1.5" fill="#ffffff"/>
+        <circle cx="59.5" cy="43.2" r="1.5" fill="#ffffff"/>
+        <path d="M44 54 Q50 59 56 54" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+        <path d="M26 68 L74 68 L82 114 L18 114 Z" fill="#4c1d95" stroke="#ffd700" stroke-width="2.5"/>
+        <rect x="37" y="72" width="26" height="34" rx="4" fill="#1e1b4b" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="50" y="92" text-anchor="middle" fill="#ffd700" font-size="8.5" font-weight="900" font-family="sans-serif">HEX AI</text>
+        <circle cx="80" cy="64" r="6" fill="#fde2c4"/>
+        <circle cx="20" cy="84" r="6" fill="#fde2c4"/>
+        <rect x="32" y="112" width="12" height="12" rx="4" fill="#1f2937"/>
+        <rect x="56" y="112" width="12" height="12" rx="4" fill="#1f2937"/>
+      </svg>
+
+      <!-- Animated Orange Colour Cat with Sunglasses SVG -->
+      <svg class="orange-cat" viewBox="0 0 90 100" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="18,32 26,8 40,26" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+        <polygon points="72,32 64,8 50,26" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+        <ellipse cx="45" cy="74" rx="26" ry="22" fill="#fb923c" stroke="#c2410c" stroke-width="2"/>
+        <ellipse cx="45" cy="78" rx="14" ry="13" fill="#ffedd5"/>
+        <circle cx="45" cy="40" r="24" fill="#f97316" stroke="#c2410c" stroke-width="2"/>
+        <path d="M40 19 L42 26 M45 17 L45 25 M50 19 L48 26" stroke="#9a3412" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="24" y="32" width="18" height="11" rx="3" fill="#09090b" stroke="#ffd700" stroke-width="1.5"/>
+        <rect x="48" y="32" width="18" height="11" rx="3" fill="#09090b" stroke="#ffd700" stroke-width="1.5"/>
+        <line x1="42" y1="36" x2="48" y2="36" stroke="#ffd700" stroke-width="2"/>
+        <polygon points="42,48 48,48 45,52" fill="#f43f5e"/>
+        <path d="M22 48 L33 49 M22 53 L33 52 M68 48 L57 49 M68 53 L57 52" stroke="#7c2d12" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 1, 2, 3 -> New Year Sequence Overlay -->
+  <div id="sequenceOverlay" class="sequence-overlay" role="dialog" aria-live="polite">
+    <div id="seqNumber" class="seq-number">1</div>
+    <div id="seqCaption" class="seq-caption">Auto-Detecting New Year...</div>
+  </div>
+
+  <!-- Hidden File Input for Custom Avatar GIF/Image -->
+  <input type="file" id="avatarUpload" accept="image/*" hidden />
+
+  <div id="stageShell" class="stage-shell blackout-wall">
+    <main class="x-app">
+
+      <!-- Fairy Lights Border -->
+      <div id="fairyLights" class="fairy-lights-wrap on" aria-hidden="true">
+        <div class="fairy-strand top" id="fairyTop"></div>
+        <div class="fairy-strand left" id="fairyLeft"></div>
+        <div class="fairy-strand right" id="fairyRight"></div>
+      </div>
+
+      <!-- Top Sticky X Bar -->
+      <header class="x-topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="replayPortalShowBtn" title="Replay Black Hole Character & Cat Show">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <div class="topbar-title">
+            <div class="topbar-name">
+              <span id="topbarDisplayName">✵Cryptic☥Vibes✵</span>
+              <i class="fa-solid fa-circle-check verified-badge"></i>
+            </div>
+            <div class="topbar-sub" id="topbarYearMeta"> New Year • 2027</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn active-glow" id="fairyToggleBtn" title="Toggle Fairy Lights">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </button>
+          <button class="icon-btn active-glow" id="blackWallBtn" title="Toggle Blackout Wall Background">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <button class="icon-btn" id="themeBtn" title="Open 70+ Themes & Colors">
+            <i class="fa-solid fa-palette"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Real-Time Timestamp +  Yearly Auto-Detector -->
+      <section class="realtime-bar">
+        <div class="rt-clock">
+          <span class="rt-dot"></span>
+          <span id="liveTimestamp">Loading real-time clock...</span>
+        </div>
+        <div class="rt-controls">
+          <button class="pill-btn gold" id="playPortalShowBtn" title="Character & Orange Cat New Year Show">
+            <i class="fa-solid fa-cat"></i> Portal Show
+          </button>
+          <button class="pill-btn" id="runSequenceBtn" title="Run 1, 2, 3 New Year Show">
+            <i class="fa-solid fa-champagne-glasses"></i> 1,2,3
+          </button>
+          <button class="pill-btn" id="nextYearBtn" title="Test Next  Year">
+            <i class="fa-solid fa-forward"></i> +1 Yr
+          </button>
+          <button class="pill-btn" id="resetYearBtn" title="Sync to Real-Time Year">
+            <i class="fa-solid fa-rotate"></i> Live
+          </button>
+        </div>
+      </section>
+
+      <!-- Real-Time Fetching Twitter (X) Profile Live Status (https://x.com/999xAURA) -->
+      <section class="live-x-status-bar">
+        <div class="live-x-left">
+          <span class="live-x-badge fetching" id="xLiveBadge">
+            <i class="fa-solid fa-circle-notch spin" id="xLiveSpinner"></i>
+            <span id="xLiveBadgeLabel">SYNC</span>
+          </span>
+          <span class="live-x-text" id="xLiveStatusText">
+            Fetching live profile <a href="https://x.com/999xAURA" target="_blank" rel="noopener">x.com/999xAURA</a>...
+          </span>
+        </div>
+        <button class="pill-btn" id="refreshXLiveBtn" title="Fetch Live Following & Followers from x.com/999xAURA">
+          <i class="fa-solid fa-arrows-rotate" id="syncBtnIcon"></i> Sync
+        </button>
+      </section>
+
+      <!-- HEXAI ALL-IN-ONE PWA Banner -->
+      <section class="profile-banner" id="profileBanner">
+        <div class="banner-grid"></div>
+        <div class="banner-ny-badge" id="bannerNyBadge">
+          <i class="fa-solid fa-sparkles"></i>
+          <span id="bannerNyText">NEW YEAR 2027 LIVE</span>
+        </div>
+        <div class="banner-content">
+          <div class="banner-title">HEXAI ALL-IN-ONE PWA</div>
+          <div class="banner-sub">YOUR ULTIMATE FREE, AD-FREE, MULTI-FUNCTIONAL PLATFORM</div>
+          <div class="banner-chips">
+            <span class="banner-chip"><i class="fa-solid fa-newspaper"></i> Live News</span>
+            <span class="banner-chip"><i class="fa-solid fa-robot"></i> AI Chat &amp; Image</span>
+            <span class="banner-chip"><i class="fa-solid fa-music"></i> HEX Radio</span>
+            <span class="banner-chip"><i class="fa-solid fa-sliders"></i> Productivity</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile Info + Swirling Black Hole Portal Avatar -->
+      <section class="profile-section">
+        <div class="avatar-row">
+          <div class="blackhole-wrap" id="blackHolePortal" title="Tap Black Hole to summon Character & Orange Cat">
+            <div class="blackhole-vortex"></div>
+            <div class="avatar-cutout-ring climbing" id="avatarRing">
+              <div class="avatar-hole" id="avatarHole">
+                <img id="profileGifImg" class="avatar-media" src="1000233699.gif" alt="✵Cryptic☥Vibes✵ HEX RADIO Avatar" />
+                <canvas id="fallbackAvatarCanvas" class="avatar-media" width="180" height="180" style="display:none;"></canvas>
+              </div>
+              <span class="avatar-upload-badge" id="uploadTrigger" title="Upload custom profile GIF/Pic">
+                <i class="fa-solid fa-camera"></i>
+              </span>
+            </div>
+          </div>
+
+          <div class="profile-top-btns">
+            <button class="icon-btn" id="confettiCannonBtn" title="Fire Gold Confetti Cannon">
+              <i class="fa-solid fa-burst"></i>
+            </button>
+            <button class="follow-btn" id="followBtn">
+              <i class="fa-solid fa-user-plus" id="followIcon"></i>
+              <span id="followText">Follow</span>
+            </button>
+          </div>
+        </div>
+
+        <h1 class="display-name">
+          <span id="profileDisplayName">✵Cryptic☥Vibes✵</span>
+          <i class="fa-solid fa-circle-check verified-badge"></i>
+        </h1>
+        <div class="handle" id="profileHandle">@999xAURA</div>
+
+        <p class="bio" id="profileBio">
+          ◎hexai_webapp/ is a free browser-based web app called ● HEX AI – Music Player + Karaoke + Summarizer. It's a multifunctional and AI tools in one interface.
+        </p>
+
+        <div class="bio-meta">
+          <span><i class="fa-regular fa-envelope"></i> crypticvibes@zohomail.in</span>
+          <span><i class="fa-solid fa-link"></i> <a href="https://x.com/999xAURA" target="_blank" rel="noopener">x.com/999xAURA</a></span>
+          <span><i class="fa-solid fa-cake-candles"></i>27</span>
+          <span><i class="fa-regular fa-calendar"></i> Joined October 2024</span>
+        </div>
+
+        <!-- Realtime Loaded Following & Followers Counters -->
+        <div class="follow-stats">
+          <div class="stat-pill" id="followingStatPill" title="Realtime X Following Count">
+            <span class="stat-live-dot"></span>
+            <strong id="followingCount" class="stat-loading">560</strong>
+            <span>Following</span>
+          </div>
+          <div class="stat-pill" id="followersStatPill" title="Realtime X Followers Count">
+            <span class="stat-live-dot"></span>
+            <strong id="followerCount" class="stat-loading">1,700</strong>
+            <span>Followers</span>
+          </div>
+        </div>
+
+        <!-- Share & Portal Show Row -->
+        <div class="action-grid">
+          <button class="x-outline-btn" id="shareProfileBtn">
+            <i class="fa-solid fa-arrow-up-from-bracket"></i> Share
+          </button>
+          <button class="x-outline-btn" id="climbOutBtn">
+            <i class="fa-solid fa-meteor"></i> Black Hole FX
+          </button>
+        </div>
+
+        <!-- Sliding Cardboard "Message" Drawer Reveal -->
+        <div class="message-drawer-shell" id="messageDrawer">
+          <button class="drawer-trigger" id="drawerTriggerBtn" aria-expanded="false">
+            <span class="drawer-trigger-left">
+              <i class="fa-regular fa-envelope"></i>
+              <span>Message</span>
+            </span>
+            <span class="drawer-handle-pill" id="drawerStateLabel">
+              <i class="fa-solid fa-up-right-from-square"></i> Slide Drawer
+            </span>
+          </button>
+          <div class="drawer-reveal">
+            <div class="lookalike-stage">
+              <div class="lookalike-avatar">
+                <span class="year-headband" id="headbandYear">★ 2027 ★</span>
+                <i class="fa-solid fa-glasses lookalike-shades"></i>
+              </div>
+              <div class="lookalike-copy">
+                <h4><i class="fa-solid fa-champagne-glasses"></i> Surprise! Happy New Year <span class="dyn-year">2027</span>!</h4>
+                <p>Your twin popped out of the Message drawer with the <strong class="dyn-year">2027</strong> headband, shades &amp; gold confetti popper!</p>
+                <button class="pill-btn gold" id="drawerPopperBtn">
+                  <i class="fa-solid fa-fire"></i> Pop Gold Confetti Again
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- X Profile Tabs -->
+      <nav class="x-tabs" aria-label="Profile Tabs">
+        <button class="x-tab active"><i class="fa-solid fa-table-list"></i> Posts</button>
+        <button class="x-tab"><i class="fa-regular fa-comment"></i> Replies</button>
+        <button class="x-tab"><i class="fa-solid fa-retweet"></i> Highlights</button>
+        <button class="x-tab"><i class="fa-regular fa-image"></i> Media</button>
+      </nav>
+
+      <!-- Pinned Happy New Year Post -->
+      <article class="x-post">
+        <div class="pinned-label">
+          <i class="fa-solid fa-thumbtack"></i> Pinned
+        </div>
+        <div class="post-row">
+          <div class="post-avatar" id="postAvatarWrap">
+            <img id="postGifImg" src="1000233699.gif" alt="Avatar" />
+            <canvas id="postFallbackCanvas" width="84" height="84" style="display:none;"></canvas>
+          </div>
+          <div class="post-body">
+            <div class="post-header">
+              <span class="name" id="postDisplayName">✵Cryptic☥Vibes✵</span>
+              <i class="fa-solid fa-circle-check verified-badge"></i>
+              <span class="meta">@999xAURA · <span id="postTimeAgo">Live</span></span>
+            </div>
+            <p class="post-text">
+              🐱🫶🐱 New Year <strong class="dyn-year">2027</strong> ! Tap <strong>♥️</strong> below for the golden current-year fireworks burst! ✨🎆
+            </p>
+
+            <!-- Live Golden Fireworks Card (Click to trigger real-time fireworks show) -->
+            <div class="ny-card" id="nyCard" title="Tap display for real-time fireworks show">
+              <canvas id="cardFireworks"></canvas>
+              <div class="ny-card-inner">
+                <div class="ny-status-tag" id="nyAutoStatus">
+                  <i class="fa-solid fa-satellite-dish"></i>
+                  <span id="nyStatusText">New Year Day 1</span>
+                </div>
+                <div class="ny-headline">HAPPY NEW YEAR</div>
+                <div class="ny-year-big dyn-year">2027</div>
+                <div class="ny-countdown-sub" id="nyCountdownSub">
+                  Tap display for real-time fireworks • Yearly Fetch Active
+                </div>
+              </div>
+            </div>
+
+            <!-- Engagement Row: Fixed ONLY ♥️ Button -->
+            <div class="post-actions">
+              <button class="post-action-btn" title="Reply">
+                <i class="fa-regular fa-comment"></i> <span>48</span>
+              </button>
+              <button class="post-action-btn" id="repostBtn" title="Repost">
+                <i class="fa-solid fa-retweet"></i> <span id="repostCount">127</span>
+              </button>
+
+              <!-- Fixed: ONLY ♥️ Icon + Count -->
+              <button class="x-ny-like-btn" id="nyLikeBtn" aria-pressed="false" title="Like">
+                <i class="fa-regular fa-heart heart-ico" id="nyLikeIcon"></i>
+                <span id="nyLikeCount">2,027</span>
+              </button>
+
+              <button class="post-action-btn" title="Views">
+                <i class="fa-solid fa-chart-simple"></i> <span>9.9K</span>
+              </button>
+              <button class="post-action-btn" id="bookmarkBtn" title="Bookmark">
+                <i class="fa-regular fa-bookmark"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Floating Celebrate FAB -->
+  <button class="x-fab" id="fabCelebrate" title="Launch Character & Orange Cat New Year Show">
+    <i class="fa-solid fa-plus"></i>
+  </button>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="x-bottom-nav" aria-label="Bottom Navigation">
+    <button class="nav-item active" title="Home"><i class="fa-solid fa-house"></i></button>
+    <button class="nav-item" title="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <button class="nav-item" id="navSequenceBtn" title="1,2,3 New Year Show"><i class="fa-solid fa-bolt"></i></button>
+    <button class="nav-item" id="navFairyBtn" title="Fairy Lights"><i class="fa-regular fa-bell"></i></button>
+    <button class="nav-item" id="navDrawerBtn" title="Message Drawer"><i class="fa-regular fa-envelope"></i></button>
+  </nav>
+
+  <!-- Theme Gallery & Custom Colors Modal -->
+  <div id="themePanel" role="dialog" aria-modal="true" aria-label="Theme Selector">
+    <div class="theme-sheet">
+      <div class="theme-sheet-header">
+        <h3><i class="fa-solid fa-palette"></i> Themes &amp; Custom Colors (70+)</h3>
+        <button class="icon-btn" id="closeThemePanel" title="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="theme-sheet-body">
+        <div id="themeGallery"></div>
+
+        <div class="custom-colors-box">
+          <h4><i class="fa-solid fa-sliders"></i> Custom Palette Override</h4>
+          <div class="color-grid">
+            <label class="color-field">Primary <input type="color" id="customPrimary" value="#4b6bfb" /></label>
+            <label class="color-field">Secondary <input type="color" id="customSecondary" value="#7b92b2" /></label>
+            <label class="color-field">Accent <input type="color" id="customAccent" value="#67cba0" /></label>
+            <label class="color-field">Neutral <input type="color" id="customNeutral" value="#181a2a" /></label>
+            <label class="color-field">Base 100 <input type="color" id="customBase100" value="#ffffff" /></label>
+            <label class="color-field">Base 200 <input type="color" id="customBase200" value="#f2f2f2" /></label>
+            <label class="color-field">Base 300 <input type="color" id="customBase300" value="#e6e6e6" /></label>
+            <label class="color-field">Content <input type="color" id="customBaseContent" value="#181a2a" /></label>
+          </div>
+          <div class="custom-actions">
+            <button class="btn-primary" id="applyCustom"><i class="fa-solid fa-check"></i> Apply Custom</button>
+            <button class="btn-secondary" id="resetTheme"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme-Synced PWA Install Notification -->
+  <div id="pwaInstallToast" role="status" aria-live="polite" aria-label="Install App Notification">
+    <div class="pwa-toast-icon" aria-hidden="true">
+      <i class="fa-solid fa-download"></i>
+    </div>
+    <div class="pwa-toast-copy">
+      <div class="pwa-toast-title">Install ✵Cryptic☥Vibes✵ Portal</div>
+      <div class="pwa-toast-desc" id="pwaToastDesc">Add to your home screen for standalone app mode &amp; offline access.</div>
+    </div>
+    <div class="pwa-toast-actions">
+      <button class="pwa-install-btn" id="pwaInstallBtn" type="button">
+        <i class="fa-solid fa-mobile-screen-button"></i> Install
+      </button>
+      <button class="pwa-dismiss-btn" id="pwaDismissBtn" type="button" title="Dismiss">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       APP STATE HOOK FOR THEME SYNC
+       ===================================================================== */
+    const state = {
+      viz: {
+        onThemeChange: () => {
+          if (typeof refreshFxPalette === 'function') refreshFxPalette();
+        }
+      }
+    };
+
+    /* =====================================================================
+       THEMES (SYSTEM + THEME_SWATCHES UPGRADE)
+       ===================================================================== */
+    var THEME_SWATCHES = {
+      corporate:     ['#4b6bfb', '#7b92b2', '#67cba0', '#181a2a'],
+      cupcake:       ['#65c3c8', '#ef9fbc', '#eeaf3a', '#291334'],
+      bumblebee:     ['#e0a82e', '#f9d72f', '#181830', '#181830'],
+      emerald:       ['#66cc8a', '#377cfb', '#ea5234', '#333c4d'],
+      synthwave:     ['#e779c1', '#58c7f3', '#f3cc30', '#20134e'],
+      retro:         ['#ef9995', '#a4cbb4', '#ebdc99', '#7d7259'],
+      cyberpunk:     ['#ff7598', '#75d1f0', '#c07eec', '#423f00'],
+      valentine:     ['#e96d7b', '#a991f7', '#88dbdd', '#af4670'],
+      halloween:     ['#f28c18', '#6d3a9c', '#51a800', '#1b1d1d'],
+      garden:        ['#5c7f67', '#ecf4e7', '#fae5e5', '#5d5656'],
+      forest:        ['#1eb854', '#1fd65f', '#d99330', '#110e0e'],
+      aqua:          ['#09ecf3', '#966fb3', '#ffe999', '#3b8ea5'],
+      lofi:          ['#808080', '#4d4d4d', '#1a1a1a', '#000000'],
+      pastel:        ['#d1c1d7', '#f6cbd1', '#b4e9d6', '#70acc7'],
+      fantasy:       ['#6e0b75', '#007ebd', '#f8860d', '#1f2937'],
+      wireframe:     ['#b8b8b8', '#b8b8b8', '#b8b8b8', '#ebebeb'],
+      black:         ['#333333', '#333333', '#333333', '#141414'],
+      luxury:        ['#ffffff', '#152747', '#513448', '#331800'],
+      dracula:       ['#ff79c6', '#bd93f9', '#ffb86c', '#414558'],
+      cmyk:          ['#45aeee', '#e8488a', '#fff232', '#1a1a1a'],
+      autumn:        ['#8c0327', '#d85251', '#d59b6a', '#826a5c'],
+      business:      ['#1c4e80', '#7c909a', '#ea6947', '#23282e'],
+      acid:          ['#ff00ff', '#ff7f00', '#c4ff00', '#150f82'],
+      lemonade:      ['#519903', '#e9e92e', '#f7f9ca', '#191a3f'],
+      night:         ['#38bdf8', '#818cf8', '#f472b6', '#1e293b'],
+      coffee:        ['#db924b', '#263e3f', '#10576d', '#120c12'],
+      winter:        ['#047aff', '#463aa2', '#c148ac', '#021431'],
+      dim:           ['#9ca3af', '#6b7280', '#4b5563', '#374151'],
+      nord:          ['#5e81ac', '#81a1c1', '#88c0d0', '#4c566a'],
+      sunset:        ['#ff865b', '#fd6f9c', '#b387fa', '#1b1626'],
+      caramellatte:  ['#d18f50', '#8e6844', '#b25828', '#3b2c23'],
+      abyss:         ['#0077b6', '#00b4d8', '#90e0ef', '#03045e'],
+      silk:          ['#ffc2d4', '#ffb5a7', '#fcd5ce', '#e8e8e4'],
+
+      /* ---- extra themes ---- */
+      midnight:      ['#6366f1', '#22d3ee', '#f59e0b', '#0b1020'],
+      ocean:         ['#0ea5e9', '#14b8a6', '#f97316', '#082f49'],
+      lavender:      ['#a78bfa', '#f0abfc', '#fbcfe8', '#221c35'],
+      mint:          ['#34d399', '#22d3ee', '#a3e635', '#0f2e26'],
+      rose:          ['#fb7185', '#f472b6', '#fda4af', '#2a0d18'],
+      sand:          ['#d4a373', '#ccd5ae', '#faedcd', '#3f3a33'],
+      berry:         ['#be185d', '#7c3aed', '#f59e0b', '#1a0b14'],
+      neon:          ['#00ffc8', '#ff00a0', '#f9f871', '#0a0a12'],
+      vintage:       ['#b5838d', '#6d6875', '#e5989b', '#2f2a2e'],
+      graphite:      ['#6b7280', '#9ca3af', '#f59e0b', '#111318'],
+      sakura:        ['#f472b6', '#c084fc', '#fda4af', '#2b1b26'],
+      deepsea:       ['#1e40af', '#0891b2', '#22d3ee', '#04121f'],
+      mocha:         ['#a16207', '#78350f', '#d97706', '#1c1412'],
+      citrus:        ['#84cc16', '#facc15', '#fb923c', '#1a1d0e'],
+      arctic:        ['#38bdf8', '#a5b4fc', '#e0f2fe', '#0f172a'],
+      ember:         ['#ef4444', '#f97316', '#facc15', '#1a0f0a'],
+      jade:          ['#10b981', '#059669', '#a7f3d0', '#08201a'],
+      plum:          ['#9333ea', '#db2777', '#f0abfc', '#1c0f24'],
+      sky:           ['#0ea5e9', '#7dd3fc', '#e0f2fe', '#0c1b2a'],
+      terracotta:    ['#c2410c', '#ea580c', '#fbbf24', '#2a1a12'],
+      galaxy:        ['#8b5cf6', '#ec4899', '#22d3ee', '#0a0518'],
+      monochrome:    ['#ffffff', '#a3a3a3', '#525252', '#0a0a0a'],
+      sunrise:       ['#fb923c', '#fbbf24', '#fda4af', '#2b1a12'],
+      evergreen:     ['#22c55e', '#84cc16', '#facc15', '#07130c'],
+      cotton:        ['#f9a8d4', '#c4b5fd', '#a7f3d0', '#fdf2f8'],
+      cloud:         ['#60a5fa', '#a78bfa', '#f472b6', '#f8fafc'],
+      paper:         ['#2563eb', '#64748b', '#0d9488', '#f5f5f4'],
+      obsidian:      ['#f59e0b', '#f43f5e', '#38bdf8', '#0c0c11'],
+      cactus:        ['#7cb518', '#f2c14e', '#f78154', '#1e2a1a'],
+      coral:         ['#ff6b6b', '#4ecdc4', '#ffe66d', '#1a1420'],
+      royal:         ['#7c3aed', '#2563eb', '#f59e0b', '#0f0a24'],
+      blush:         ['#f4acb7', '#9d8189', '#ffcad4', '#2b2024'],
+      twilight:      ['#8b5cf6', '#06b6d4', '#fb7185', '#141026'],
+      bamboo:        ['#4d7c0f', '#a3e635', '#fbbf24', '#0f1a0a'],
+      frost:         ['#93c5fd', '#c7d2fe', '#bae6fd', '#0b1220'],
+      magma:         ['#dc2626', '#f97316', '#fde047', '#150a08'],
+      opal:          ['#a5f3fc', '#ddd6fe', '#fbcfe8', '#151a24'],
+      toffee:        ['#b45309', '#92400e', '#fcd34d', '#1a1210']
+    };
+
+    function contentOn(hex){
+      if(!hex||hex[0]!=='#'||hex.length<7)return'#fff';
+      const r=parseInt(hex.substr(1,2),16),g=parseInt(hex.substr(3,2),16),b=parseInt(hex.substr(5,2),16);
+      return ((0.299*r+0.587*g+0.114*b)/255)>0.55?'#0b0d12':'#fff';
+    }
+
+    function lumaHex(hex){
+      if(!hex||hex[0]!=='#'||hex.length<7)return 0.5;
+      const r=parseInt(hex.substr(1,2),16),g=parseInt(hex.substr(3,2),16),b=parseInt(hex.substr(5,2),16);
+      return (0.299*r+0.587*g+0.114*b)/255;
+    }
+
+    function shiftHex(hex, delta){
+      if(!hex||hex[0]!=='#'||hex.length<7)return hex;
+      const r=Math.min(255,Math.max(0,parseInt(hex.substr(1,2),16)+delta));
+      const g=Math.min(255,Math.max(0,parseInt(hex.substr(3,2),16)+delta));
+      const b=Math.min(255,Math.max(0,parseInt(hex.substr(5,2),16)+delta));
+      return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+    }
+
+    const LEGACY_DEFS = {
+      corporate:{p:'#4b6bfb',s:'#7b92b2',a:'#67cba0',n:'#181a2a',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#181a2a'},
+      cupcake:{p:'#65c3c8',s:'#ef9fbc',a:'#eeaf3a',n:'#291334',b1:'#faf7f5',b2:'#f1ebe7',b3:'#e9e1db',bc:'#291334'},
+      bumblebee:{p:'#e0a82e',s:'#f9d72f',a:'#181830',n:'#181830',b1:'#fff',b2:'#f4f4f4',b3:'#e8e8e8',bc:'#181830'},
+      emerald:{p:'#66cc8a',s:'#377cfb',a:'#ea5234',n:'#333c4d',b1:'#fff',b2:'#f4f4f4',b3:'#e8e8e8',bc:'#333c4d'},
+      synthwave:{p:'#e779c1',s:'#58c7f3',a:'#f3cc30',n:'#20134e',b1:'#2b1b5a',b2:'#362670',b3:'#423a89',bc:'#f9f7fd'},
+      retro:{p:'#ef9995',s:'#a4cbb4',a:'#ebdc99',n:'#7d7259',b1:'#e4d8b4',b2:'#d7cba5',b3:'#cbbf96',bc:'#4d4a3e'},
+      cyberpunk:{p:'#ff7598',s:'#75d1f0',a:'#c07eec',n:'#423f00',b1:'#ffee00',b2:'#ffd600',b3:'#e6c400',bc:'#1b1b1b'},
+      valentine:{p:'#e96d7b',s:'#a991f7',a:'#88dbdd',n:'#af4670',b1:'#fdf2f3',b2:'#f8e3e5',b3:'#f0d0d4',bc:'#632c3b'},
+      halloween:{p:'#f28c18',s:'#6d3a9c',a:'#51a800',n:'#1b1d1d',b1:'#1a1a1a',b2:'#252525',b3:'#333',bc:'#f3e6c9'},
+      garden:{p:'#5c7f67',s:'#ecf4e7',a:'#fae5e5',n:'#5d5656',b1:'#e9e7e7',b2:'#dedcdc',b3:'#d4d1d1',bc:'#3a3737'},
+      forest:{p:'#1eb854',s:'#1fd65f',a:'#d99330',n:'#110e0e',b1:'#171212',b2:'#211a1a',b3:'#2c2323',bc:'#e5dede'},
+      aqua:{p:'#09ecf3',s:'#966fb3',a:'#ffe999',n:'#3b8ea5',b1:'#0e1b1d',b2:'#162528',b3:'#1f3033',bc:'#d3f0f5'},
+      lofi:{p:'#808080',s:'#4d4d4d',a:'#1a1a1a',n:'#000',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#000'},
+      pastel:{p:'#d1c1d7',s:'#f6cbd1',a:'#b4e9d6',n:'#70acc7',b1:'#fff',b2:'#f2ecf3',b3:'#e5dbe9',bc:'#3a2f40'},
+      fantasy:{p:'#6e0b75',s:'#007ebd',a:'#f8860d',n:'#1f2937',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#1f2937'},
+      wireframe:{p:'#b8b8b8',s:'#b8b8b8',a:'#b8b8b8',n:'#ebebeb',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#000'},
+      black:{p:'#333',s:'#333',a:'#333',n:'#141414',b1:'#000',b2:'#0d0d0d',b3:'#1a1a1a',bc:'#fff'},
+      luxury:{p:'#fff',s:'#152747',a:'#513448',n:'#331800',b1:'#09090b',b2:'#1a191b',b3:'#2c2a2d',bc:'#d4d0d6'},
+      dracula:{p:'#ff79c6',s:'#bd93f9',a:'#ffb86c',n:'#414558',b1:'#282a36',b2:'#343746',b3:'#424450',bc:'#f8f8f2'},
+      cmyk:{p:'#45aeee',s:'#e8488a',a:'#fff232',n:'#1a1a1a',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#1a1a1a'},
+      autumn:{p:'#8c0327',s:'#d85251',a:'#d59b6a',n:'#826a5c',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#1f1d1c'},
+      business:{p:'#1c4e80',s:'#7c909a',a:'#ea6947',n:'#23282e',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#23282e'},
+      acid:{p:'#ff00ff',s:'#ff7f00',a:'#c4ff00',n:'#150f82',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#150f82'},
+      lemonade:{p:'#519903',s:'#e9e92e',a:'#f7f9ca',n:'#191a3f',b1:'#fff',b2:'#f5f5f5',b3:'#eaeaea',bc:'#191a3f'},
+      night:{p:'#38bdf8',s:'#818cf8',a:'#f472b6',n:'#1e293b',b1:'#0f172a',b2:'#1e293b',b3:'#334155',bc:'#cbd5e1'},
+      coffee:{p:'#db924b',s:'#263e3f',a:'#10576d',n:'#120c12',b1:'#20161f',b2:'#2d1f2d',b3:'#3a293a',bc:'#e4d4bf'},
+      winter:{p:'#047aff',s:'#463aa2',a:'#c148ac',n:'#021431',b1:'#fff',b2:'#f2f2f2',b3:'#e6e6e6',bc:'#021431'},
+      dim:{p:'#9ca3af',s:'#6b7280',a:'#4b5563',n:'#374151',b1:'#1f2937',b2:'#2d3748',b3:'#3d4a5c',bc:'#f3f4f6'},
+      nord:{p:'#5e81ac',s:'#81a1c1',a:'#88c0d0',n:'#4c566a',b1:'#2e3440',b2:'#3b4252',b3:'#434c5e',bc:'#eceff4'},
+      sunset:{p:'#ff865b',s:'#fd6f9c',a:'#b387fa',n:'#1b1626',b1:'#1a1626',b2:'#251e36',b3:'#302847',bc:'#e8e2f0'},
+      caramellatte:{p:'#d18f50',s:'#8e6844',a:'#b25828',n:'#3b2c23',b1:'#f9f4ee',b2:'#f2eae0',b3:'#e9dfd2',bc:'#3b2c23'},
+      abyss:{p:'#0077b6',s:'#00b4d8',a:'#90e0ef',n:'#03045e',b1:'#03045e',b2:'#051a78',b3:'#0a2c8f',bc:'#caf0f8'}
+    };
+
+    function buildThemeDef(name){
+      if(LEGACY_DEFS[name]) return Object.assign({}, LEGACY_DEFS[name]);
+      const sw = THEME_SWATCHES[name] || THEME_SWATCHES.corporate;
+      const p = sw[0], s = sw[1], a = sw[2], n = sw[3];
+      const dark = lumaHex(n) < 0.42;
+      const b1 = dark ? n : '#ffffff';
+      const b2 = dark ? shiftHex(n, 14) : '#f2f2f2';
+      const b3 = dark ? shiftHex(n, 26) : '#e6e6e6';
+      const bc = dark ? '#f3f4f6' : '#181a2a';
+      return { p, s, a, n, b1, b2, b3, bc };
+    }
+
+    const THEME_DEFS = {};
+    for(const k of Object.keys(THEME_SWATCHES)){
+      THEME_DEFS[k] = buildThemeDef(k);
+    }
+    const THEME_NAMES = Object.keys(THEME_DEFS);
+    let currentTheme = 'corporate';
+    let _customColorsActive = false;
+
+    (function(){
+      const rules=[];
+      for(const name of THEME_NAMES){
+        const t=THEME_DEFS[name];
+        rules.push(`[data-theme="${name}"]{--p:${t.p};--pc:${contentOn(t.p)};--s:${t.s};--sc:${contentOn(t.s)};--a:${t.a};--ac:${contentOn(t.a)};--n:${t.n};--nc:${contentOn(t.n)};--b1:${t.b1};--b2:${t.b2};--b3:${t.b3};--bc:${t.bc}}`);
+      }
+      const style=document.createElement('style');
+      style.textContent=rules.join('\n');
+      document.head.appendChild(style);
+    })();
+
+    function syncColorInputs(t){
+      const set=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v};
+      set('customPrimary',t.p);set('customSecondary',t.s);set('customAccent',t.a);set('customNeutral',t.n);
+      set('customBase100',t.b1);set('customBase200',t.b2);set('customBase300',t.b3);set('customBaseContent',t.bc);
+    }
+
+    function buildThemeGallery(){
+      const c=document.getElementById('themeGallery');if(!c)return;
+      c.innerHTML='';
+      for(const name of THEME_NAMES){
+        const t=THEME_DEFS[name];
+        const sw=THEME_SWATCHES[name]||[t.p,t.s,t.a,t.n];
+        const card=document.createElement('div');
+        card.className='theme-card'+(name===currentTheme?' active':'');
+        card.dataset.theme=name;
+        const s=document.createElement('div');s.className='swatch-strip';
+        sw.forEach(col=>{const sp=document.createElement('span');sp.style.background=col;s.appendChild(sp)});
+        const l=document.createElement('span');l.className='theme-label';
+        l.innerHTML='<span>'+name+'</span><span class="check">✓</span>';
+        card.appendChild(s);card.appendChild(l);
+        card.addEventListener('click',()=>applySystemTheme(name));
+        c.appendChild(card);
+      }
+    }
+
+    function applySystemTheme(name){
+      if(!THEME_DEFS[name])name='corporate';
+      currentTheme=name;
+      _customColorsActive=false;
+      document.documentElement.setAttribute('data-theme',name);
+      const root=document.documentElement;
+      ['p','pc','s','sc','a','ac','n','nc','b1','b2','b3','bc'].forEach(p=>root.style.removeProperty('--'+p));
+      try{localStorage.setItem('hexaudio-theme',name);localStorage.removeItem('hexaudio-custom')}catch(_){}
+      syncColorInputs(THEME_DEFS[name]);
+      document.querySelectorAll('.theme-card').forEach(c=>c.classList.toggle('active',c.dataset.theme===name));
+      const m=document.querySelector('meta[name="theme-color"]');
+      if(m)m.setAttribute('content',THEME_DEFS[name].p);
+      const shell = document.getElementById('stageShell');
+      if(shell && name !== 'black'){
+        shell.classList.remove('blackout-wall');
+        const bwBtn = document.getElementById('blackWallBtn');
+        if(bwBtn) bwBtn.classList.remove('active-glow');
+      }
+      invalidateThemeColors();
+      notifyThemeChange();
+    }
+
+    function applyCustomColors(colors){
+      const root=document.documentElement;
+      const map={p:'customPrimary',s:'customSecondary',a:'customAccent',n:'customNeutral',b1:'customBase100',b2:'customBase200',b3:'customBase300',bc:'customBaseContent'};
+      for(const[prop,id]of Object.entries(map)){if(colors[prop])root.style.setProperty('--'+prop,colors[prop])}
+      if(colors.p)root.style.setProperty('--pc',contentOn(colors.p));
+      if(colors.s)root.style.setProperty('--sc',contentOn(colors.s));
+      if(colors.a)root.style.setProperty('--ac',contentOn(colors.a));
+      if(colors.n)root.style.setProperty('--nc',contentOn(colors.n));
+      _customColorsActive=true;
+      try{localStorage.setItem('hexaudio-custom',JSON.stringify(colors))}catch(_){}
+      invalidateThemeColors();
+      notifyThemeChange();
+    }
+
+    function loadTheme(){
+      let s=null,c=null;
+      try{s=localStorage.getItem('hexaudio-theme');c=localStorage.getItem('hexaudio-custom')}catch(_){}
+      if(s&&THEME_DEFS[s]){currentTheme=s;document.documentElement.setAttribute('data-theme',s);syncColorInputs(THEME_DEFS[s])}
+      else{document.documentElement.setAttribute('data-theme','corporate');syncColorInputs(THEME_DEFS.corporate)}
+      if(c){try{applyCustomColors(JSON.parse(c))}catch(_){}}
+      buildThemeGallery();
+    }
+
+    document.getElementById('themeBtn').addEventListener('click',()=>document.getElementById('themePanel').classList.add('open'));
+    document.getElementById('closeThemePanel').addEventListener('click',()=>document.getElementById('themePanel').classList.remove('open'));
+    document.getElementById('themePanel').addEventListener('click',e=>{if(e.target.id==='themePanel')document.getElementById('themePanel').classList.remove('open')});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('themePanel').classList.remove('open')});
+    document.getElementById('applyCustom').addEventListener('click',()=>{
+      applyCustomColors({
+        p:document.getElementById('customPrimary').value,
+        s:document.getElementById('customSecondary').value,
+        a:document.getElementById('customAccent').value,
+        n:document.getElementById('customNeutral').value,
+        b1:document.getElementById('customBase100').value,
+        b2:document.getElementById('customBase200').value,
+        b3:document.getElementById('customBase300').value,
+        bc:document.getElementById('customBaseContent').value
+      });
+      document.getElementById('themePanel').classList.remove('open');
+    });
+    document.getElementById('resetTheme').addEventListener('click',()=>{
+      const root=document.documentElement;
+      ['p','pc','s','sc','a','ac','n','nc','b1','b2','b3','bc'].forEach(p=>root.style.removeProperty('--'+p));
+      try{localStorage.removeItem('hexaudio-custom');localStorage.removeItem('hexaudio-theme')}catch(_){}
+      applySystemTheme('corporate');
+    });
+
+    /* =====================================================================
+       COLOR UTILITIES
+       ===================================================================== */
+    let _themeColorsCache = null;
+    function invalidateThemeColors(){ _themeColorsCache = null; }
+
+    function getSystemThemeColors(){
+      if(_themeColorsCache) return _themeColorsCache;
+      const fb = THEME_DEFS[currentTheme] || THEME_DEFS.corporate;
+      let cs = null;
+      try{ cs = getComputedStyle(document.documentElement); }catch(_){}
+      const get = (name, fallback) => {
+        if(!cs) return fallback;
+        const v = cs.getPropertyValue(name).trim();
+        return v || fallback;
+      };
+      _themeColorsCache = {
+        p:  get('--p',  fb.p),
+        a:  get('--a',  fb.a),
+        s:  get('--s',  fb.s),
+        b1: get('--b1', fb.b1),
+        b2: get('--b2', fb.b2),
+        b3: get('--b3', fb.b3),
+        bc: get('--bc', fb.bc)
+      };
+      return _themeColorsCache;
+    }
+
+    function parseColor(str){
+      if(!str) return [128,128,128];
+      str = String(str).trim();
+      if(str[0] === '#'){
+        const h = str.slice(1);
+        if(h.length === 3) return [parseInt(h[0]+h[0],16), parseInt(h[1]+h[1],16), parseInt(h[2]+h[2],16)];
+        if(h.length === 6 || h.length === 8) return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+      }
+      const m = str.match(/rgba?\(([^)]+)\)/);
+      if(m){ const p = m[1].split(',').map(parseFloat); return [p[0], p[1], p[2]]; }
+      return [128,128,128];
+    }
+    function mixRgb(a, b, t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+
+    function hslToRgb(h, s, l){
+      h = ((h % 360) + 360) % 360 / 360;
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      const f = (t) => {
+        if(t < 0) t += 1;
+        if(t > 1) t -= 1;
+        if(t < 1/6) return p + (q - p) * 6 * t;
+        if(t < 1/2) return q;
+        if(t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+        return p;
+      };
+      return [
+        Math.round(f(h + 1/3) * 255),
+        Math.round(f(h) * 255),
+        Math.round(f(h - 1/3) * 255)
+      ];
+    }
+
+    function makeThemePalette(){
+      const c = getSystemThemeColors();
+      const p = parseColor(c.p);
+      const a = parseColor(c.a);
+      const s = parseColor(c.s);
+      return (t) => {
+        if(t < 0.5){
+          const m = mixRgb(p, a, t * 2);
+          return `rgb(${m[0]|0}, ${m[1]|0}, ${m[2]|0})`;
+        }
+        const m = mixRgb(a, s, (t - 0.5) * 2);
+        return `rgb(${m[0]|0}, ${m[1]|0}, ${m[2]|0})`;
+      };
+    }
+
+    function notifyThemeChange(){
+      requestAnimationFrame(() => {
+        try{
+          if(state && state.viz && state.viz.onThemeChange) state.viz.onThemeChange();
+          if(window.__HexPWASyncTheme) window.__HexPWASyncTheme();
+        }catch(_){}
+      });
+    }
+
+    /* =====================================================================
+       OFFLINE MP3 PLAYER (with localStorage persistence + pic 1 AlbumArt)
+       ===================================================================== */
+    const HEX_ALBUM_ART_DATA_URL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">` +
+      `<defs><radialGradient id="g" cx="50%" cy="42%" r="60%"><stop offset="0%" stop-color="#38bdf8"/><stop offset="52%" stop-color="#312e81"/><stop offset="100%" stop-color="#050510"/></radialGradient></defs>` +
+      `<rect width="512" height="512" fill="url(#g)"/>` +
+      `<ellipse cx="256" cy="256" rx="140" ry="205" fill="#090d24" stroke="#7dd3fc" stroke-width="8"/>` +
+      `<circle cx="256" cy="222" r="76" fill="#fde2c4"/>` +
+      `<path d="M182 212 C186 126, 326 126, 330 212 C304 176, 208 176, 182 212 Z" fill="#111827"/>` +
+      `<path d="M192 296 L320 296 L354 446 L158 446 Z" fill="#4c1d95" stroke="#ffd700" stroke-width="8"/>` +
+      `<text x="256" y="378" text-anchor="middle" fill="#ffd700" font-family="system-ui,sans-serif" font-weight="900" font-size="38">HEX AI</text>` +
+      `<text x="256" y="486" text-anchor="middle" fill="#e0f2fe" font-family="system-ui,sans-serif" font-weight="800" font-size="24">LIVE 24/7</text>` +
+      `</svg>`
+    );
+
+    const STATE = {
+      offlinePlaylist: [],
+      offlineCurrentSongIndex: -1,
+      offlineIsPlaying: true,
+      offlineIsRepeating: true,
+      offlineIsShuffling: false,
+      offlinePlayHistory: []
+    };
+
+    const OFFLINE_STORAGE_KEY = 'hex_offline_mp3_state_v1';
+
+    function loadOfflinePlaylist() {
+      try {
+        const raw = localStorage.getItem(OFFLINE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.playlist)) {
+            STATE.offlinePlaylist = parsed.playlist.filter(item => item && item.url && !String(item.url).startsWith('blob:'));
+          }
+          if (typeof parsed.currentIndex === 'number') STATE.offlineCurrentSongIndex = parsed.currentIndex;
+          if (typeof parsed.isRepeating === 'boolean') STATE.offlineIsRepeating = parsed.isRepeating;
+          if (typeof parsed.isShuffling === 'boolean') STATE.offlineIsShuffling = parsed.isShuffling;
+          if (Array.isArray(parsed.playHistory)) STATE.offlinePlayHistory = parsed.playHistory;
+        }
+      } catch (_) {}
+
+      const defaultTracks = [
+        { name: 'video_1 (2027 Anthem)', url: 'video_1.mp4', duration: '0:50', artwork: HEX_ALBUM_ART_DATA_URL },
+        { name: 'video_1 MP3 Fallback', url: 'video_1.mp3', duration: '0:50', artwork: HEX_ALBUM_ART_DATA_URL }
+      ];
+      if (STATE.offlinePlaylist.length === 0) {
+        STATE.offlinePlaylist = defaultTracks;
+        STATE.offlineCurrentSongIndex = 0;
+      } else if (STATE.offlineCurrentSongIndex < 0 || STATE.offlineCurrentSongIndex >= STATE.offlinePlaylist.length) {
+        STATE.offlineCurrentSongIndex = 0;
+      }
+    }
+
+    function saveOfflinePlaylist() {
+      try {
+        const serializable = offlinePlaylist
+          .filter(s => s && s.url && !String(s.url).startsWith('blob:'))
+          .map(s => ({ name: s.name, url: s.url, duration: s.duration, artwork: s.artwork || HEX_ALBUM_ART_DATA_URL }));
+        localStorage.setItem(OFFLINE_STORAGE_KEY, JSON.stringify({
+          playlist: serializable,
+          currentIndex: offlineCurrentSongIndex,
+          isRepeating: offlineIsRepeating,
+          isShuffling: offlineIsShuffling,
+          playHistory: offlinePlayHistory
+        }));
+      } catch (_) {}
+    }
+
+    const offlineAudio = document.createElement('audio');
+    offlineAudio.id = 'offlineAudio';
+    offlineAudio.preload = 'auto';
+    offlineAudio.autoplay = true;
+    offlineAudio.playsInline = true;
+    offlineAudio.style.display = 'none';
+    document.body.appendChild(offlineAudio);
+
+    const offlinePlayPauseBtn = document.getElementById('offlinePlayPauseBtn');
+    const offlineRepeatBtn = document.getElementById('offlineRepeatBtn');
+    const offlineShuffleBtn = document.getElementById('offlineShuffleBtn');
+    const offlineSongTitle = document.getElementById('offlineSongTitle');
+    const offlineSongInfo = document.getElementById('offlineSongInfo');
+    const offlineProgressBar = document.getElementById('offlineProgressBar');
+    const offlineProgressFill = document.getElementById('offlineProgressFill');
+    const offlineCurrentTime = document.getElementById('offlineCurrentTime');
+    const offlineTotalTime = document.getElementById('offlineTotalTime');
+    const offlineVolumeSlider = document.getElementById('offlineVolumeSlider');
+    const offlinePlaylistContainer = document.getElementById('offlinePlaylistContainer');
+    const offlineUploadArea = document.getElementById('offlineUploadArea');
+    const offlineFileInput = document.getElementById('offlineFileInput');
+    const offlineAlbumArt = document.getElementById('offlineAlbumArt');
+
+    loadOfflinePlaylist();
+
+    let offlinePlaylist = STATE.offlinePlaylist;
+    let offlineCurrentSongIndex = STATE.offlineCurrentSongIndex;
+    let offlineIsPlaying = STATE.offlineIsPlaying;
+    let offlineIsRepeating = STATE.offlineIsRepeating;
+    let offlineIsShuffling = STATE.offlineIsShuffling;
+    let offlinePlayHistory = STATE.offlinePlayHistory;
+
+    function syncMediaSessionMetadata(song) {
+      if (!('mediaSession' in navigator) || !song) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: song.name || 'HEX AI Audio',
+          artist: '✵Cryptic☥Vibes✵ (@999xAURA)',
+          album: 'HEX AI Portal',
+          artwork: [
+            { src: song.artwork || HEX_ALBUM_ART_DATA_URL, sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        });
+        navigator.mediaSession.setActionHandler('play', () => { offlineAudio.play().catch(() => {}); });
+        navigator.mediaSession.setActionHandler('pause', () => { offlineAudio.pause(); });
+        navigator.mediaSession.setActionHandler('previoustrack', () => offlinePrevSong());
+        navigator.mediaSession.setActionHandler('nexttrack', () => offlineNextSong());
+      } catch (_) {}
+    }
+
+    function attemptOfflineAutoplay() {
+      if (offlineCurrentSongIndex === -1 && offlinePlaylist.length > 0) {
+        offlineLoadSong(0);
+      }
+      offlineAudio.play().then(() => {
+        offlineIsPlaying = true;
+        if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+        offlineUpdateTabTitle();
+      }).catch(() => {
+        const unlock = () => {
+          offlineAudio.play().then(() => {
+            offlineIsPlaying = true;
+            if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+            offlineUpdateTabTitle();
+          }).catch(() => {});
+          ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.removeEventListener(ev, unlock, true));
+        };
+        ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, once: true }));
+      });
+    }
+
+    if (offlineAudio) {
+      offlineAudio.volume = 0.5;
+      offlineAudio.loop = offlineIsRepeating;
+      offlineAudio.addEventListener('loadedmetadata', offlineUpdateSongInfo);
+      offlineAudio.addEventListener('timeupdate', offlineUpdateProgress);
+      offlineAudio.addEventListener('ended', offlineHandleSongEnd);
+      offlineAudio.addEventListener('error', () => {
+        if (offlineCurrentSongIndex < offlinePlaylist.length - 1) {
+          offlineLoadSong(offlineCurrentSongIndex + 1);
+        }
+      });
+      if (offlineVolumeSlider) {
+        offlineVolumeSlider.addEventListener('input', (e) => {
+          offlineAudio.volume = e.target.value / 100;
+        });
+      }
+      if (offlineFileInput) {
+        offlineFileInput.addEventListener('change', offlineHandleFileSelect);
+      }
+      if (offlineUploadArea) {
+        offlineUploadArea.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          offlineUploadArea.classList.add('dragover');
+        });
+        offlineUploadArea.addEventListener('dragleave', () => {
+          offlineUploadArea.classList.remove('dragover');
+        });
+        offlineUploadArea.addEventListener('drop', (e) => {
+          e.preventDefault();
+          offlineUploadArea.classList.remove('dragover');
+          const files = Array.from(e.dataTransfer.files);
+          offlineAddFilesToPlaylist(files);
+        });
+      }
+    }
+
+    function offlineHandleFileSelect(e) {
+      const files = Array.from(e.target.files);
+      offlineAddFilesToPlaylist(files);
+    }
+
+    function offlineAddFilesToPlaylist(files) {
+      const audioFiles = files.filter(file =>
+        file.type.startsWith('audio/') ||
+        file.name.match(/\.(mp3|wav|ogg|m4a|flac)$/i)
+      );
+      audioFiles.forEach(file => {
+        const url = URL.createObjectURL(file);
+        const song = {
+          name: file.name.replace(/\.(mp3|wav|ogg|m4a|flac)$/i, ''),
+          url: url,
+          file: file,
+          duration: '0:00',
+          artwork: HEX_ALBUM_ART_DATA_URL
+        };
+        offlinePlaylist.push(song);
+        const tempAudio = new Audio(url);
+        tempAudio.addEventListener('loadedmetadata', () => {
+          song.duration = offlineFormatTime(tempAudio.duration);
+          offlineRenderPlaylist();
+          saveOfflinePlaylist();
+        });
+      });
+      offlineRenderPlaylist();
+      saveOfflinePlaylist();
+      if (offlineCurrentSongIndex === -1 && offlinePlaylist.length > 0) {
+        offlineLoadSong(0);
+      }
+    }
+
+    function offlineRenderPlaylist() {
+      if (!offlinePlaylistContainer) return;
+      if (offlinePlaylist.length === 0) {
+        offlinePlaylistContainer.innerHTML =
+          '<div class="offline-empty-playlist">Your playlist is empty. Add some music to get started!</div>';
+        return;
+      }
+      const playlistHTML = offlinePlaylist.map((song, index) => `
+        <div class="offline-playlist-item ${index === offlineCurrentSongIndex ? 'active' : ''}" data-index="${index}" onclick="offlineLoadSong(${index})">
+          <div class="offline-song-number">${index + 1}</div>
+          <div class="offline-song-details">
+            <div class="offline-song-name">${song.name}</div>
+            <div class="offline-song-duration">${song.duration}</div>
+          </div>
+          <button class="offline-remove-btn" data-index="${index}" onclick="offlineRemoveSong(event, ${index})">×</button>
+        </div>
+      `).join('');
+      offlinePlaylistContainer.innerHTML = playlistHTML;
+    }
+
+    function offlineLoadSong(index) {
+      if (index < 0 || index >= offlinePlaylist.length) return;
+      offlineCurrentSongIndex = index;
+      const song = offlinePlaylist[index];
+      offlineAudio.src = song.url;
+      if (offlineSongTitle) offlineSongTitle.textContent = song.name;
+      if (offlineAlbumArt) offlineAlbumArt.src = song.artwork || HEX_ALBUM_ART_DATA_URL;
+      syncMediaSessionMetadata(song);
+      offlineUpdateSongInfo();
+      offlineUpdateTabTitle();
+      offlineRenderPlaylist();
+      saveOfflinePlaylist();
+      if (offlineIsPlaying) {
+        offlineAudio.play().catch(() => {});
+      }
+    }
+
+    function offlineUpdateTabTitle() {
+      if (offlineCurrentSongIndex !== -1 && offlinePlaylist[offlineCurrentSongIndex]) {
+        const song = offlinePlaylist[offlineCurrentSongIndex];
+        const playingStatus = offlineIsPlaying ? '▷' : '𓊕';
+        document.title = `${playingStatus} ${song.name} - Music Player`;
+      } else {
+        document.title = '🎵 Music Player';
+      }
+    }
+
+    function offlineTogglePlay() {
+      if (offlinePlaylist.length === 0) return;
+      if (offlineCurrentSongIndex === -1) {
+        offlineLoadSong(0);
+      }
+      if (offlineIsPlaying) {
+        offlineAudio.pause();
+        if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+        offlineIsPlaying = false;
+      } else {
+        offlineAudio.play().catch(() => {});
+        if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+        offlineIsPlaying = true;
+      }
+      saveOfflinePlaylist();
+      offlineUpdateTabTitle();
+    }
+
+    function offlineToggleRepeat() {
+      offlineIsRepeating = !offlineIsRepeating;
+      if (offlineRepeatBtn) offlineRepeatBtn.classList.toggle('active', offlineIsRepeating);
+      if (offlineAudio) {
+        offlineAudio.loop = offlineIsRepeating;
+      }
+      saveOfflinePlaylist();
+      offlineUpdateSongInfo();
+    }
+
+    function offlineToggleShuffle() {
+      offlineIsShuffling = !offlineIsShuffling;
+      if (offlineShuffleBtn) offlineShuffleBtn.classList.toggle('active', offlineIsShuffling);
+      if (offlineIsShuffling) {
+        offlinePlayHistory = [];
+        if (offlinePlaylist.length > 0) {
+          const randomIndex = Math.floor(Math.random() * offlinePlaylist.length);
+          offlinePlayHistory.push(randomIndex);
+          offlineLoadSong(randomIndex);
+          offlineAudio.play().catch(() => {});
+          if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+          offlineIsPlaying = true;
+        }
+      } else {
+        offlinePlayHistory = [];
+      }
+      saveOfflinePlaylist();
+      offlineUpdateSongInfo();
+    }
+
+    function offlineGetNextShuffleIndex() {
+      if (offlinePlaylist.length <= 1) return 0;
+      const unplayedIndices = [];
+      for (let i = 0; i < offlinePlaylist.length; i++) {
+        if (!offlinePlayHistory.includes(i)) {
+          unplayedIndices.push(i);
+        }
+      }
+      if (unplayedIndices.length === 0) {
+        offlinePlayHistory = [offlineCurrentSongIndex];
+        for (let i = 0; i < offlinePlaylist.length; i++) {
+          if (i !== offlineCurrentSongIndex) {
+            unplayedIndices.push(i);
+          }
+        }
+      }
+      const randomIndex = Math.floor(Math.random() * unplayedIndices.length);
+      const nextIndex = unplayedIndices[randomIndex];
+      offlinePlayHistory.push(nextIndex);
+      return nextIndex;
+    }
+
+    function offlineHandleSongEnd() {
+      if (offlineIsRepeating) return;
+      offlineNextSong();
+    }
+
+    function offlinePrevSong() {
+      if (offlinePlaylist.length === 0) return;
+      if (offlineIsShuffling && offlinePlayHistory.length > 1) {
+        offlinePlayHistory.pop();
+        const prevIndex = offlinePlayHistory[offlinePlayHistory.length - 1];
+        offlineLoadSong(prevIndex);
+      } else {
+        const newIndex = offlineCurrentSongIndex > 0 ? offlineCurrentSongIndex - 1 : offlinePlaylist.length - 1;
+        offlineLoadSong(newIndex);
+      }
+    }
+
+    function offlineNextSong() {
+      if (offlinePlaylist.length === 0) return;
+      let newIndex;
+      if (offlineIsShuffling) {
+        newIndex = offlineGetNextShuffleIndex();
+      } else {
+        newIndex = offlineCurrentSongIndex < offlinePlaylist.length - 1 ? offlineCurrentSongIndex + 1 : 0;
+      }
+      offlineLoadSong(newIndex);
+    }
+
+    function offlineRewind15() {
+      offlineAudio.currentTime = Math.max(0, offlineAudio.currentTime - 15);
+    }
+
+    function offlineForward15() {
+      offlineAudio.currentTime = Math.min(offlineAudio.duration, offlineAudio.currentTime + 15);
+    }
+
+    function offlineSeekTo(e) {
+      if (!offlineProgressBar) return;
+      const rect = offlineProgressBar.getBoundingClientRect();
+      const percent = (e.clientX - rect.left) / rect.width;
+      offlineAudio.currentTime = percent * offlineAudio.duration;
+    }
+
+    function offlineUpdateProgress() {
+      if (offlineAudio.duration) {
+        const percent = (offlineAudio.currentTime / offlineAudio.duration) * 100;
+        if (offlineProgressFill) offlineProgressFill.style.width = percent + '%';
+        if (offlineCurrentTime) offlineCurrentTime.textContent = offlineFormatTime(offlineAudio.currentTime);
+      }
+    }
+
+    function offlineUpdateSongInfo() {
+      if (offlineCurrentSongIndex !== -1 && offlineSongInfo) {
+        const modes = [];
+        if (offlineIsRepeating) modes.push('Repeating');
+        if (offlineIsShuffling) modes.push('Shuffling');
+        const modeText = modes.length > 0 ? ' • ' + modes.join(' • ') : '';
+        offlineSongInfo.textContent = `Track ${offlineCurrentSongIndex + 1} of ${offlinePlaylist.length}${modeText}`;
+      }
+      if (offlineAudio.duration && offlineTotalTime) {
+        offlineTotalTime.textContent = offlineFormatTime(offlineAudio.duration);
+      }
+    }
+
+    function offlineRemoveSong(event, index) {
+      event.stopPropagation();
+      if (offlinePlaylist[index] && String(offlinePlaylist[index].url).startsWith('blob:')) {
+        URL.revokeObjectURL(offlinePlaylist[index].url);
+      }
+      offlinePlaylist.splice(index, 1);
+      offlinePlayHistory = offlinePlayHistory.filter(i => i !== index).map(i => i > index ? i - 1 : i);
+      if (index === offlineCurrentSongIndex) {
+        if (offlinePlaylist.length === 0) {
+          offlineCurrentSongIndex = -1;
+          offlineAudio.src = '';
+          if (offlineSongTitle) offlineSongTitle.textContent = 'No song selected';
+          if (offlineSongInfo) offlineSongInfo.textContent = 'Select a song to start playing';
+          if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+          offlineIsPlaying = false;
+          offlinePlayHistory = [];
+          offlineUpdateTabTitle();
+        } else {
+          const newIndex = index >= offlinePlaylist.length ? 0 : index;
+          offlineCurrentSongIndex = newIndex - 1;
+          offlineLoadSong(newIndex);
+        }
+      } else if (index < offlineCurrentSongIndex) {
+        offlineCurrentSongIndex--;
+      }
+      offlineRenderPlaylist();
+      saveOfflinePlaylist();
+    }
+
+    function offlineFormatTime(seconds) {
+      if (isNaN(seconds)) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.contentEditable === 'true')
+        return;
+      const offlineSection = document.getElementById('offline-section');
+      if (!offlineSection || !offlineSection.classList.contains('active')) return;
+      switch (e.code) {
+        case 'Space': e.preventDefault(); e.stopPropagation(); offlineTogglePlay(); break;
+        case 'ArrowLeft': e.preventDefault(); offlineRewind15(); break;
+        case 'ArrowRight': e.preventDefault(); offlineForward15(); break;
+        case 'ArrowUp': e.preventDefault(); offlinePrevSong(); break;
+        case 'ArrowDown': e.preventDefault(); offlineNextSong(); break;
+        case 'KeyR': e.preventDefault(); offlineToggleRepeat(); break;
+        case 'KeyS': e.preventDefault(); offlineToggleShuffle(); break;
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.contentEditable === 'true')
+        return;
+      const offlineSection = document.getElementById('offline-section');
+      if (!offlineSection || !offlineSection.classList.contains('active')) return;
+      if (e.code === 'Space') { e.preventDefault(); e.stopPropagation(); }
+    });
+
+    function openOfflineClearConfirm() {
+      if (offlinePlaylist.length === 0) return;
+      if (confirm('Clear all offline songs? This cannot be undone.')) {
+        offlineClearAllSongs();
+      }
+    }
+
+    function offlineClearAllSongs() {
+      if (offlinePlaylist.length === 0) {
+        offlineRenderPlaylist();
+        return;
+      }
+      offlinePlaylist.forEach(song => {
+        if (song.url && String(song.url).startsWith('blob:')) {
+          URL.revokeObjectURL(song.url);
+        }
+      });
+      offlinePlaylist = [];
+      offlineCurrentSongIndex = -1;
+      offlineIsPlaying = false;
+      offlinePlayHistory = [];
+      offlineAudio.pause();
+      offlineAudio.src = '';
+      if (offlinePlayPauseBtn) offlinePlayPauseBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+      if (offlineSongTitle) offlineSongTitle.textContent = 'No song selected';
+      if (offlineSongInfo) offlineSongInfo.textContent = 'Select a song to start playing';
+      if (offlineProgressFill) offlineProgressFill.style.width = '0%';
+      if (offlineCurrentTime) offlineCurrentTime.textContent = '0:00';
+      if (offlineTotalTime) offlineTotalTime.textContent = '0:00';
+      offlineRenderPlaylist();
+      saveOfflinePlaylist();
+      offlineUpdateTabTitle();
+    }
+
+    /* =====================================================================
+       REALTIME TWITTER (X) PROFILE FETCHER (FOLLOWING & FOLLOWERS LIVE)
+       Fetches https://x.com/999xAURA via FxTwitter public API (CORS-enabled),
+       falls back to X oEmbed + localStorage cache, and updates counts live!
+       ===================================================================== */
+    const X_HANDLE = '999xAURA';
+    const X_CACHE_KEY = 'hex_x_profile_cache_999xAURA';
+
+    let baseFollowing = 560;
+    let baseFollowers = 1700;
+    let isFollowing = false;
+
+    function formatCompactCount(num) {
+      if (typeof num !== 'number' || Number.isNaN(num)) return '0';
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (num >= 10000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return num.toLocaleString();
+    }
+
+    function renderFollowCounts(flash = false) {
+      const fwingEl = document.getElementById('followingCount');
+      const fwerEl = document.getElementById('followerCount');
+      const fwingPill = document.getElementById('followingStatPill');
+      const fwerPill = document.getElementById('followersStatPill');
+
+      fwingEl.classList.remove('stat-loading');
+      fwerEl.classList.remove('stat-loading');
+
+      const displayFollowers = baseFollowers + (isFollowing ? 1 : 0);
+      fwingEl.textContent = formatCompactCount(baseFollowing);
+      fwerEl.textContent = formatCompactCount(displayFollowers);
+
+      if (flash) {
+        fwingPill.classList.add('updated');
+        fwerPill.classList.add('updated');
+        setTimeout(() => {
+          fwingPill.classList.remove('updated');
+          fwerPill.classList.remove('updated');
+        }, 1200);
+      }
+    }
+
+    function loadCachedXProfile() {
+      try {
+        const raw = localStorage.getItem(X_CACHE_KEY);
+        if (!raw) return;
+        const cached = JSON.parse(raw);
+        if (typeof cached.following === 'number') baseFollowing = cached.following;
+        if (typeof cached.followers === 'number') baseFollowers = cached.followers;
+        if (cached.name) {
+          document.getElementById('profileDisplayName').textContent = cached.name;
+          document.getElementById('topbarDisplayName').textContent = cached.name;
+          document.getElementById('postDisplayName').textContent = cached.name;
+        }
+        if (cached.description) {
+          document.getElementById('profileBio').textContent = cached.description;
+        }
+        renderFollowCounts(false);
+      } catch (_) {}
+    }
+
+    async function fetchXProfileLiveStatus() {
+      const badge = document.getElementById('xLiveBadge');
+      const badgeLabel = document.getElementById('xLiveBadgeLabel');
+      const spinner = document.getElementById('xLiveSpinner');
+      const syncBtnIcon = document.getElementById('syncBtnIcon');
+      const txt = document.getElementById('xLiveStatusText');
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      badge.classList.add('fetching');
+      badgeLabel.textContent = 'FETCH';
+      spinner.style.display = 'inline-block';
+      syncBtnIcon.classList.add('spin');
+
+      try {
+        // 1. Primary: FxTwitter public user API (returns real-time Following & Followers with CORS)
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 5000);
+        const res = await fetch(`https://api.fxtwitter.com/${X_HANDLE}`, { signal: ctrl.signal });
+        clearTimeout(timer);
+
+        if (res.ok) {
+          const data = await res.json();
+          const u = data && data.user;
+          if (u) {
+            if (typeof u.following === 'number') baseFollowing = u.following;
+            if (typeof u.followers === 'number') baseFollowers = u.followers;
+            if (u.name) {
+              document.getElementById('profileDisplayName').textContent = u.name;
+              document.getElementById('topbarDisplayName').textContent = u.name;
+              document.getElementById('postDisplayName').textContent = u.name;
+            }
+            if (u.description) {
+              document.getElementById('profileBio').textContent = u.description;
+            }
+            try {
+              localStorage.setItem(X_CACHE_KEY, JSON.stringify({
+                name: u.name,
+                description: u.description,
+                following: baseFollowing,
+                followers: baseFollowers,
+                syncedAt: Date.now()
+              }));
+            } catch (_) {}
+
+            renderFollowCounts(true);
+            badge.classList.remove('fetching');
+            badgeLabel.textContent = 'LIVE';
+            spinner.style.display = 'none';
+            syncBtnIcon.classList.remove('spin');
+            txt.innerHTML = `<a href="https://x.com/${X_HANDLE}" target="_blank" rel="noopener">@${X_HANDLE}</a> • ${formatCompactCount(baseFollowing)} Following · ${formatCompactCount(baseFollowers)} Followers • ${nowStr}`;
+            return;
+          }
+        }
+      } catch (_) {
+        // Fall through to oEmbed / cached fallback
+      }
+
+      try {
+        // 2. Secondary: X oEmbed verification
+        const ctrl2 = new AbortController();
+        const timer2 = setTimeout(() => ctrl2.abort(), 3500);
+        const res2 = await fetch(`https://publish.twitter.com/oembed?url=https://x.com/${X_HANDLE}&omit_script=true`, { signal: ctrl2.signal });
+        clearTimeout(timer2);
+        if (res2.ok) {
+          const data2 = await res2.json();
+          renderFollowCounts(true);
+          badge.classList.remove('fetching');
+          badgeLabel.textContent = 'LIVE';
+          spinner.style.display = 'none';
+          syncBtnIcon.classList.remove('spin');
+          txt.innerHTML = `<a href="https://x.com/${X_HANDLE}" target="_blank" rel="noopener">x.com/${X_HANDLE}</a> • ${data2.author_name || '✵Cryptic☥Vibes✵'} • Synced ${nowStr}`;
+          return;
+        }
+      } catch (_) {}
+
+      // 3. Offline / CORS-blocked fallback using cached or baseline live values
+      renderFollowCounts(false);
+      badge.classList.remove('fetching');
+      badgeLabel.textContent = 'LIVE';
+      spinner.style.display = 'none';
+      syncBtnIcon.classList.remove('spin');
+      txt.innerHTML = `<a href="https://x.com/${X_HANDLE}" target="_blank" rel="noopener">x.com/${X_HANDLE}</a> • ${formatCompactCount(baseFollowing)} Following · ${formatCompactCount(baseFollowers)} Followers • ${nowStr}`;
+    }
+
+    document.getElementById('refreshXLiveBtn').addEventListener('click', fetchXProfileLiveStatus);
+
+    /* =====================================================================
+       ANIMATED CHARACTER & ORANGE CAT CHOREOGRAPHY (BLACK HOLE -> FOLLOW -> ♥️)
+       ===================================================================== */
+    let portalShowRunning = false;
+
+    function moveActorToElement(el, offsetX = 0, offsetY = 0, scale = 1) {
+      const actor = document.getElementById('actorLayer');
+      const rect = el.getBoundingClientRect();
+      const x = rect.left + rect.width / 2 - 58 + offsetX;
+      const y = rect.top + rect.height / 2 - 44 + offsetY;
+      actor.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+      actor.classList.add('visible');
+    }
+
+    function setActorSpeech(msg, show = true) {
+      const sp = document.getElementById('actorSpeech');
+      if (msg) sp.textContent = msg;
+      sp.classList.toggle('show', show);
+    }
+
+    function runCharacterPortalShow() {
+      if (portalShowRunning) return;
+      portalShowRunning = true;
+      const yr = getActiveYear();
+      const portalEl = document.getElementById('blackHolePortal');
+      const followEl = document.getElementById('followBtn');
+      const likeEl = document.getElementById('nyLikeBtn');
+      const actor = document.getElementById('actorLayer');
+
+      portalEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      triggerClimbOutEntrance();
+      moveActorToElement(portalEl, 10, 6, 0.35);
+      setTimeout(() => {
+        moveActorToElement(portalEl, 24, -6, 1.0);
+        setActorSpeech(`✨ Happy New Year ${yr}! 🐱`, true);
+        const pr = portalEl.getBoundingClientRect();
+        launchGoldFireworks(pr.left + pr.width / 2, pr.top + pr.height / 2, 40);
+      }, 220);
+
+      setTimeout(() => {
+        moveActorToElement(followEl, -18, 12, 0.95);
+        setActorSpeech('Tapping Follow! ✨', true);
+      }, 1750);
+
+      setTimeout(() => {
+        if (!isFollowing) followEl.click();
+        else {
+          const fr = followEl.getBoundingClientRect();
+          launchGoldFireworks(fr.left + fr.width / 2, fr.top + fr.height / 2, 30);
+        }
+      }, 2650);
+
+      setTimeout(() => {
+        likeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 3350);
+
+      setTimeout(() => {
+        moveActorToElement(likeEl, -16, -24, 0.95);
+        setActorSpeech(`Tap ♥️ for ${yr}! 🎆`, true);
+      }, 3900);
+
+      setTimeout(() => {
+        if (!liked) likeEl.click();
+        else {
+          const lr = likeEl.getBoundingClientRect();
+          triggerXYearLikeAnimation(lr.left + lr.width / 2, lr.top + lr.height / 2, yr);
+        }
+      }, 4850);
+
+      setTimeout(() => {
+        setActorSpeech(`🎉 Happy New Year ${yr}! 🎉`, true);
+      }, 5600);
+
+      setTimeout(() => {
+        setActorSpeech('', false);
+        actor.classList.remove('visible');
+        portalShowRunning = false;
+      }, 7000);
+    }
+
+    document.getElementById('blackHolePortal').addEventListener('click', runCharacterPortalShow);
+    document.getElementById('playPortalShowBtn').addEventListener('click', runCharacterPortalShow);
+    document.getElementById('replayPortalShowBtn').addEventListener('click', runCharacterPortalShow);
+    document.getElementById('climbOutBtn').addEventListener('click', runCharacterPortalShow);
+    document.getElementById('fabCelebrate').addEventListener('click', runCharacterPortalShow);
+
+    /* =====================================================================
+       GOLD-BALLOON CURRENT YEAR -> PINK HEART LIKE ANIMATION (ONLY ♥️ BUTTON)
+       ===================================================================== */
+    const xLikeCanvas = document.getElementById('xLikeAnimCanvas');
+    const xLikeCtx = xLikeCanvas.getContext('2d');
+
+    const BALLOON_DIGITS = {
+      '0': [[0.25,0.02,0],[0.5,0.0,1],[0.75,0.02,0],[0.08,0.2,0],[0.92,0.2,0],[0.05,0.45,0],[0.95,0.45,1],[0.08,0.72,1],[0.92,0.72,0],[0.25,0.96,0],[0.5,0.98,0],[0.75,0.96,0]],
+      '1': [[0.32,0.16,0],[0.52,0.02,1],[0.52,0.24,0],[0.52,0.46,0],[0.52,0.68,1],[0.52,0.92,0],[0.28,0.96,0],[0.76,0.96,0]],
+      '2': [[0.12,0.20,0],[0.26,0.05,0],[0.52,0.00,0],[0.78,0.06,1],[0.92,0.22,0],[0.84,0.42,0],[0.64,0.58,0],[0.42,0.72,1],[0.22,0.86,0],[0.08,0.98,0],[0.32,0.98,0],[0.56,0.98,0],[0.78,0.98,0],[0.96,0.98,0]],
+      '3': [[0.14,0.06,0],[0.42,0.00,0],[0.72,0.05,1],[0.88,0.22,0],[0.68,0.44,0],[0.42,0.48,0],[0.74,0.54,0],[0.90,0.74,1],[0.72,0.94,0],[0.42,0.98,0],[0.14,0.90,0]],
+      '4': [[0.72,0.02,0],[0.54,0.22,0],[0.34,0.42,1],[0.12,0.62,0],[0.36,0.62,0],[0.60,0.62,0],[0.86,0.62,0],[0.72,0.24,0],[0.72,0.44,0],[0.72,0.80,1],[0.72,0.98,0]],
+      '5': [[0.86,0.02,0],[0.60,0.02,0],[0.34,0.02,1],[0.12,0.04,0],[0.12,0.26,0],[0.14,0.46,0],[0.44,0.44,0],[0.74,0.50,0],[0.90,0.70,1],[0.74,0.92,0],[0.44,0.98,0],[0.14,0.90,0]],
+      '6': [[0.76,0.04,0],[0.48,0.02,0],[0.22,0.16,1],[0.10,0.40,0],[0.10,0.66,0],[0.22,0.90,0],[0.50,0.98,0],[0.80,0.90,0],[0.90,0.66,1],[0.74,0.48,0],[0.46,0.46,0]],
+      '7': [[0.08,0.02,0],[0.30,0.02,0],[0.52,0.02,0],[0.74,0.02,0],[0.96,0.02,0],[0.84,0.20,0],[0.72,0.38,0],[0.60,0.56,1],[0.48,0.74,0],[0.36,0.94,0]],
+      '8': [[0.24,0.06,0],[0.50,0.00,1],[0.76,0.06,0],[0.16,0.26,0],[0.84,0.26,0],[0.34,0.48,0],[0.66,0.48,0],[0.14,0.72,0],[0.86,0.72,1],[0.24,0.94,0],[0.50,0.98,0],[0.76,0.94,0]],
+      '9': [[0.20,0.12,0],[0.50,0.02,1],[0.80,0.12,0],[0.12,0.34,0],[0.88,0.34,0],[0.30,0.52,0],[0.62,0.52,0],[0.82,0.60,0],[0.70,0.82,1],[0.42,0.96,0]]
+    };
+
+    let activeXLikeBursts = [];
+
+    function draw3DGoldBead(ctx, x, y, r, alpha) {
+      if (r <= 0.4 || alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createRadialGradient(x - r * 0.32, y - r * 0.32, r * 0.1, x, y, r);
+      g.addColorStop(0, '#fff7b2');
+      g.addColorStop(0.35, '#ffd43b');
+      g.addColorStop(0.75, '#e09f1f');
+      g.addColorStop(1, '#9a5b08');
+      ctx.fillStyle = g;
+      ctx.shadowColor = 'rgba(255, 204, 0, 0.55)';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGoldStar5(ctx, x, y, r, rot, alpha) {
+      if (r <= 0.5 || alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      const g = ctx.createRadialGradient(-r * 0.25, -r * 0.25, r * 0.1, 0, 0, r);
+      g.addColorStop(0, '#fffbe0');
+      g.addColorStop(0.45, '#ffd700');
+      g.addColorStop(1, '#c27803');
+      ctx.fillStyle = g;
+      ctx.shadowColor = 'rgba(255, 215, 0, 0.75)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.45;
+        const ang = (i * Math.PI) / 5 - Math.PI / 2;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawXHeart(ctx, x, y, size, alpha) {
+      if (size <= 0.5 || alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      const s = size / 24;
+      ctx.scale(s, s);
+      ctx.fillStyle = '#f91880';
+      ctx.shadowColor = 'rgba(249, 24, 128, 0.8)';
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(0, 10);
+      ctx.bezierCurveTo(-18, -2, -22, -18, -10, -21);
+      ctx.bezierCurveTo(-3, -23, 0, -15, 0, -13);
+      ctx.bezierCurveTo(0, -15, 3, -23, 10, -21);
+      ctx.bezierCurveTo(22, -18, 18, -2, 0, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFourPointSparkle(ctx, x, y, r, color, alpha) {
+      if (r <= 0.4 || alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.24;
+        const ang = (i * Math.PI) / 4;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function triggerXYearLikeAnimation(originX, originY, fullYear) {
+      const yy = String(fullYear).slice(-2);
+      const d1 = BALLOON_DIGITS[yy[0]] || BALLOON_DIGITS['2'];
+      const d2 = BALLOON_DIGITS[yy[1]] || BALLOON_DIGITS['7'];
+
+      const cx = Math.min(window.innerWidth - 95, Math.max(95, originX));
+      const cy = Math.max(115, originY - 82);
+      const digitW = 52;
+      const digitH = 74;
+      const gap = 18;
+
+      const beads = [];
+      const addDigit = (pts, offsetX) => {
+        pts.forEach(([nx, ny, isStar]) => {
+          const tx = cx + offsetX + (nx - 0.5) * digitW;
+          const ty = cy + (ny - 0.5) * digitH;
+          const ang = Math.atan2(ty - cy, tx - cx);
+          beads.push({
+            tx, ty,
+            isStar: !!isStar,
+            r: isStar ? 9.5 : 6.4,
+            outX: tx + Math.cos(ang) * (28 + Math.random() * 24),
+            outY: ty + Math.sin(ang) * (28 + Math.random() * 24),
+            rot: (Math.random() - 0.5) * 0.5
+          });
+        });
+      };
+      addDigit(d1, -(digitW / 2 + gap / 2));
+      addDigit(d2, +(digitW / 2 + gap / 2));
+
+      const accents = [
+        { x: cx - 44, y: cy + 36, color: '#f472b6', rot: 0.7, w: 9, h: 4 },
+        { x: cx + 48, y: cy + 12, color: '#f91880', rot: -0.6, w: 9, h: 4 },
+        { x: cx + 10, y: cy + 44, color: '#ffd700', rot: 0.2, w: 8, h: 4 },
+        { x: cx - 18, y: cy - 42, color: '#ffd700', rot: -0.4, w: 7, h: 3.5 }
+      ];
+
+      const miniSparkles = [
+        { x: cx - 2, y: cy - 48, r: 6.5, color: '#fff3b0' },
+        { x: cx + 58, y: cy + 42, r: 5.5, color: '#f9a8d4' },
+        { x: cx - 64, y: cy + 18, r: 4.5, color: '#ffd700' },
+        { x: cx + 32, y: cy - 44, r: 4.5, color: '#f472b6' }
+      ];
+
+      activeXLikeBursts.push({
+        start: performance.now(),
+        duration: 1850,
+        originX, originY,
+        cx, cy,
+        beads,
+        accents,
+        miniSparkles,
+        fwX: cx - 58,
+        fwY: cy - 44
+      });
+    }
+
+    function renderXLikeAnimations(now) {
+      xLikeCtx.clearRect(0, 0, xLikeCanvas.width, xLikeCanvas.height);
+      for (let i = activeXLikeBursts.length - 1; i >= 0; i--) {
+        const b = activeXLikeBursts[i];
+        const elapsed = now - b.start;
+        if (elapsed >= b.duration) {
+          activeXLikeBursts.splice(i, 1);
+          continue;
+        }
+        const t = elapsed / b.duration;
+        const easeOut = (v) => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
+
+        const haloAlpha = t < 0.85 ? 0.58 * Math.min(1, t / 0.12) : 0.58 * ((1 - t) / 0.15);
+        const halo = xLikeCtx.createRadialGradient(b.cx, b.cy, 8, b.cx, b.cy, 96);
+        halo.addColorStop(0, `rgba(0, 0, 0, ${haloAlpha})`);
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        xLikeCtx.fillStyle = halo;
+        xLikeCtx.beginPath();
+        xLikeCtx.arc(b.cx, b.cy, 96, 0, Math.PI * 2);
+        xLikeCtx.fill();
+
+        if (t < 0.65) {
+          const ft = easeOut(t / 0.35);
+          const fAlpha = t < 0.48 ? 1 : Math.max(0, 1 - (t - 0.48) / 0.17);
+          const rays = 10;
+          xLikeCtx.save();
+          xLikeCtx.globalAlpha = fAlpha;
+          for (let r = 0; r < rays; r++) {
+            const ang = (Math.PI * 2 * r) / rays;
+            const inner = 4 + ft * 6;
+            const outer = 7 + ft * 16;
+            xLikeCtx.strokeStyle = r % 2 === 0 ? '#f91880' : '#ffd700';
+            xLikeCtx.lineWidth = 2.4;
+            xLikeCtx.lineCap = 'round';
+            xLikeCtx.beginPath();
+            xLikeCtx.moveTo(b.fwX + Math.cos(ang) * inner, b.fwY + Math.sin(ang) * inner);
+            xLikeCtx.lineTo(b.fwX + Math.cos(ang) * outer, b.fwY + Math.sin(ang) * outer);
+            xLikeCtx.stroke();
+          }
+          xLikeCtx.restore();
+        }
+
+        const fadeOut = t > 0.82 ? Math.max(0, 1 - (t - 0.82) / 0.18) : 1;
+        b.beads.forEach((pt, idx) => {
+          let x, y, scale;
+          if (t < 0.16) {
+            const p = easeOut(t / 0.16);
+            x = b.originX + (pt.tx - b.originX) * p;
+            y = b.originY + (pt.ty - b.originY) * p;
+            scale = 0.35 + 0.65 * p;
+          } else if (t < 0.56) {
+            const floatY = Math.sin(now * 0.008 + idx) * 1.4;
+            x = pt.tx;
+            y = pt.ty + floatY;
+            scale = 1;
+          } else {
+            const p = easeOut((t - 0.56) / 0.36);
+            x = pt.tx + (pt.outX - pt.tx) * p;
+            y = pt.ty + (pt.outY - pt.ty) * p;
+            scale = 1 - 0.35 * p;
+          }
+          if (pt.isStar) drawGoldStar5(xLikeCtx, x, y, pt.r * scale, pt.rot + t * 0.9, fadeOut);
+          else draw3DGoldBead(xLikeCtx, x, y, pt.r * scale, fadeOut);
+        });
+
+        b.accents.forEach(ac => {
+          xLikeCtx.save();
+          xLikeCtx.globalAlpha = fadeOut * 0.95;
+          xLikeCtx.translate(ac.x, ac.y - t * 8);
+          xLikeCtx.rotate(ac.rot + t * 1.6);
+          xLikeCtx.fillStyle = ac.color;
+          xLikeCtx.fillRect(-ac.w / 2, -ac.h / 2, ac.w, ac.h);
+          xLikeCtx.restore();
+        });
+        b.miniSparkles.forEach((sp, idx) => {
+          const pulse = 0.55 + 0.45 * Math.sin(now * 0.015 + idx * 2);
+          drawFourPointSparkle(xLikeCtx, sp.x, sp.y, sp.r * pulse, sp.color, fadeOut);
+        });
+
+        if (t >= 0.52) {
+          const hp = easeOut((t - 0.52) / 0.16);
+          const heartAlpha = t > 0.85 ? Math.max(0, 1 - (t - 0.85) / 0.15) : 1;
+          drawXHeart(xLikeCtx, b.cx, b.cy + 4, 28 * hp, heartAlpha);
+        }
+      }
+    }
+
+    /* =====================================================================
+       FAIRY LIGHTS BUILDER
+       ===================================================================== */
+    function buildFairyLights() {
+      const fill = (id, count) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const b = document.createElement('span');
+          b.className = 'bulb';
+          b.style.animationDelay = ((i * 0.19) % 1.8).toFixed(2) + 's';
+          el.appendChild(b);
+        }
+      };
+      fill('fairyTop', 16);
+      fill('fairyLeft', 18);
+      fill('fairyRight', 18);
+    }
+
+    /* =====================================================================
+       ANIMATED COSMIC HEX RADIO AVATAR FALLBACK (IF LOCAL GIF NOT FOUND)
+       ===================================================================== */
+    function drawFallbackAvatar(canvas, t) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+      ctx.clearRect(0, 0, w, h);
+
+      const bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, w * 0.55);
+      bg.addColorStop(0, '#38bdf8');
+      bg.addColorStop(0.55, '#1e3a8a');
+      bg.addColorStop(1, '#090918');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.0008);
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.7)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i;
+        const r = w * 0.36;
+        const x = Math.cos(ang) * r, y = Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = '#ffd700';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = 14; x < w - 14; x += 4) {
+        const y = cy + Math.sin(x * 0.12 + t * 0.006) * (w * 0.07);
+        if (x === 14) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.round(w * 0.14)}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('HEX', cx, cy - w * 0.07);
+      ctx.fillStyle = '#ffd700';
+      ctx.font = `800 ${Math.round(w * 0.1)}px sans-serif`;
+      ctx.fillText('RADIO', cx, cy + w * 0.09);
+    }
+
+    let fallbackAnimRunning = false;
+    function activateFallbackAvatar() {
+      const img1 = document.getElementById('profileGifImg');
+      const img2 = document.getElementById('postGifImg');
+      const c1 = document.getElementById('fallbackAvatarCanvas');
+      const c2 = document.getElementById('postFallbackCanvas');
+      img1.style.display = 'none';
+      img2.style.display = 'none';
+      c1.style.display = 'block';
+      c2.style.display = 'block';
+      if (fallbackAnimRunning) return;
+      fallbackAnimRunning = true;
+      function loop(t) {
+        if (c1.style.display === 'block') {
+          drawFallbackAvatar(c1, t);
+          drawFallbackAvatar(c2, t);
+          requestAnimationFrame(loop);
+        } else {
+          fallbackAnimRunning = false;
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById('profileGifImg').addEventListener('error', activateFallbackAvatar);
+    document.getElementById('postGifImg').addEventListener('error', activateFallbackAvatar);
+
+    // Upload custom GIF / image
+    const avatarUpload = document.getElementById('avatarUpload');
+    document.getElementById('uploadTrigger').addEventListener('click', (e) => {
+      e.stopPropagation();
+      avatarUpload.click();
+    });
+    avatarUpload.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      ['profileGifImg', 'postGifImg'].forEach(id => {
+        const img = document.getElementById(id);
+        img.src = url;
+        img.style.display = 'block';
+      });
+      document.getElementById('fallbackAvatarCanvas').style.display = 'none';
+      document.getElementById('postFallbackCanvas').style.display = 'none';
+      triggerClimbOutEntrance();
+    });
+
+    /* =====================================================================
+       UNLIMITED YEARLY AUTO-DETECTION & REAL-TIME CLOCK ENGINE
+       ===================================================================== */
+    let yearOffset = 0;
+    let lastAutoDetectedYear = null;
+
+    function getActiveYear() {
+      return new Date().getFullYear() + yearOffset;
+    }
+
+    function syncYearUI(year) {
+      document.querySelectorAll('.dyn-year').forEach(el => el.textContent = year);
+      document.getElementById('headbandYear').textContent = `★ ${year} ★`;
+      document.getElementById('topbarYearMeta').textContent = `New Year • ${year}`;
+      document.getElementById('bannerNyText').textContent = `NEW YEAR ${year} LIVE`;
+      document.title = `✵Cryptic☥Vibes✵ (@999xAURA) — Happy New Year ${year}`;
+    }
+
+    function updateRealTimeClock() {
+      const now = new Date();
+      const activeYear = getActiveYear();
+      const month = now.getMonth();
+      const day = now.getDate();
+
+      if (lastAutoDetectedYear !== null && activeYear !== lastAutoDetectedYear && yearOffset === 0) {
+        syncYearUI(activeYear);
+        runNewYearSequence(activeYear);
+      }
+      lastAutoDetectedYear = activeYear;
+      syncYearUI(activeYear);
+
+      const dateStr = now.toLocaleDateString(undefined, {
+        weekday: 'short', month: 'short', day: 'numeric'
+      });
+      const timeStr = now.toLocaleTimeString(undefined, {
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      document.getElementById('liveTimestamp').textContent = `${dateStr}, ${activeYear} • ${timeStr}`;
+
+      const statusEl = document.getElementById('nyStatusText');
+      const subEl = document.getElementById('nyCountdownSub');
+
+      if (month === 0 && day >= 1 && day <= 3) {
+        statusEl.textContent = `Jan ${day} • New Year ${activeYear}`;
+        subEl.textContent = `Day ${day} of 3 Celebration • Next auto-fetch: Jan 1, ${activeYear + 1}`;
+      } else {
+        const nextJan1 = new Date(activeYear + 1, 0, 1, 0, 0, 0);
+        const diff = Math.max(0, nextJan1 - now);
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        statusEl.textContent = `Auto-Fetching New Year ${activeYear + 1}`;
+        subEl.textContent = `Next New Year in ${d}d ${h}h ${m}m ${s}s • Yearly Mode`;
+      }
+    }
+
+    /* =====================================================================
+       1, 2, 3 -> NEW YEAR SEQUENCE SHOW
+       ===================================================================== */
+    let sequenceRunning = false;
+    function runNewYearSequence(targetYear) {
+      if (sequenceRunning) return;
+      sequenceRunning = true;
+      const yr = targetYear || getActiveYear();
+      const overlay = document.getElementById('sequenceOverlay');
+      const numEl = document.getElementById('seqNumber');
+      const capEl = document.getElementById('seqCaption');
+      overlay.classList.add('show');
+
+      const steps = [
+        { text: '1', cap: 'Checking Real-Time Date...' },
+        { text: '2', cap: `Fetching  Year ${yr}...` },
+        { text: '3', cap: 'Opening Profile Black Hole...' },
+        { text: `${yr}`, cap: `✨ HAPPY NEW YEAR ${yr}! ✨` }
+      ];
+
+      steps.forEach((step, idx) => {
+        setTimeout(() => {
+          numEl.style.animation = 'none';
+          void numEl.offsetWidth;
+          numEl.style.animation = 'seqPop 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
+          numEl.textContent = step.text;
+          capEl.textContent = step.cap;
+          if (idx === 3) {
+            launchGoldFireworks(window.innerWidth * 0.5, window.innerHeight * 0.4, 90);
+            launchConfettiCannon(95);
+            spawnFloatingYearText(window.innerWidth * 0.5, window.innerHeight * 0.35, `🎆 HAPPY NEW YEAR ${yr}! 🎆`);
+          }
+        }, idx * 880);
+      });
+
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        sequenceRunning = false;
+        runCharacterPortalShow();
+      }, steps.length * 880 + 950);
+    }
+
+    /* =====================================================================
+       PARTICLE FIREWORKS, CONFETTI CANNONS & CONTINUOUS SPARKLES
+       ===================================================================== */
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const spCanvas = document.getElementById('sparkleCanvas');
+    const spCtx = spCanvas.getContext('2d');
+    const cardCanvas = document.getElementById('cardFireworks');
+    const cardCtx = cardCanvas.getContext('2d');
+
+    let fxParticles = [];
+    let sparkles = [];
+    let cardParticles = [];
+    let paletteFn = makeThemePalette();
+    let displayFireworksBoostUntil = 0;
+    let displayFireworksTimers = [];
+
+    function refreshFxPalette() {
+      paletteFn = makeThemePalette();
+    }
+
+    function resizeCanvases() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+      spCanvas.width = window.innerWidth;
+      spCanvas.height = window.innerHeight;
+      xLikeCanvas.width = window.innerWidth;
+      xLikeCanvas.height = window.innerHeight;
+      const rect = document.getElementById('nyCard').getBoundingClientRect();
+      cardCanvas.width = Math.max(240, rect.width);
+      cardCanvas.height = Math.max(200, rect.height);
+    }
+
+    function initSparkles() {
+      sparkles = [];
+      for (let i = 0; i < 42; i++) {
+        sparkles.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 2 + 0.7,
+          vy: -(Math.random() * 0.35 + 0.12),
+          phase: Math.random() * Math.PI * 2,
+          gold: Math.random() > 0.32
+        });
+      }
+    }
+
+    function launchGoldFireworks(x, y, count = 56) {
+      const goldSet = ['#ffd700', '#fff3b0', '#f59e0b', '#fbbf24', '#f91880', '#ffffff', paletteFn(0.2), paletteFn(0.8)];
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const spd = Math.random() * 6.5 + 2.2;
+        fxParticles.push({
+          type: 'spark',
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          decay: Math.random() * 0.018 + 0.014,
+          size: Math.random() * 3.2 + 1.5,
+          color: goldSet[i % goldSet.length]
+        });
+      }
+    }
+
+    function spawnCardBurst(customX, customY, count = 22) {
+      const cx = typeof customX === 'number' ? customX : Math.random() * cardCanvas.width * 0.8 + cardCanvas.width * 0.1;
+      const cy = typeof customY === 'number' ? customY : Math.random() * cardCanvas.height * 0.6 + cardCanvas.height * 0.15;
+      const cols = ['#ffd700', '#fff3b0', '#f59e0b', '#fbbf24', paletteFn(0.25), paletteFn(0.75)];
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const spd = Math.random() * 3.4 + 0.9;
+        cardParticles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          color: cols[i % cols.length]
+        });
+      }
+    }
+
+    function triggerDisplayRealtimeFireworks(clientX, clientY) {
+      const cardEl = document.getElementById('nyCard');
+      const rect = cardEl.getBoundingClientRect();
+      const localX = typeof clientX === 'number' ? Math.max(20, Math.min(rect.width - 20, clientX - rect.left)) : rect.width * 0.5;
+      const localY = typeof clientY === 'number' ? Math.max(20, Math.min(rect.height - 20, clientY - rect.top)) : rect.height * 0.45;
+      const globalX = rect.left + localX;
+      const globalY = rect.top + localY;
+
+      displayFireworksTimers.forEach(id => clearTimeout(id));
+      displayFireworksTimers = [];
+      displayFireworksBoostUntil = performance.now() + 3600;
+
+      cardEl.classList.add('fx-active');
+      spawnCardBurst(localX, localY, 44);
+      launchGoldFireworks(globalX, globalY, 68);
+      launchConfettiCannon(46);
+      spawnFloatingYearText(globalX, globalY - 12, `🎆 LIVE ${getActiveYear()} FIREWORKS! 🎆`);
+
+      const waveOffsets = [
+        { delay: 320, dx: -rect.width * 0.24, dy: -26, n: 36 },
+        { delay: 680, dx: rect.width * 0.24, dy: -18, n: 40 },
+        { delay: 1120, dx: 0, dy: -42, n: 52 },
+        { delay: 1650, dx: -rect.width * 0.16, dy: 8, n: 34 },
+        { delay: 2200, dx: rect.width * 0.18, dy: -10, n: 38 }
+      ];
+
+      waveOffsets.forEach(w => {
+        const id = setTimeout(() => {
+          const wx = Math.max(24, Math.min(rect.width - 24, localX + w.dx));
+          const wy = Math.max(24, Math.min(rect.height - 24, localY + w.dy));
+          spawnCardBurst(wx, wy, w.n);
+          launchGoldFireworks(rect.left + wx, rect.top + wy, Math.round(w.n * 0.9));
+        }, w.delay);
+        displayFireworksTimers.push(id);
+      });
+
+      const endId = setTimeout(() => {
+        cardEl.classList.remove('fx-active');
+      }, 2800);
+      displayFireworksTimers.push(endId);
+    }
+
+    function launchConfettiCannon(count = 75) {
+      const colors = ['#ffd700', '#f59e0b', '#fff3b0', '#f91880', '#ffffff', paletteFn(0.1), paletteFn(0.5), paletteFn(0.9)];
+      for (let i = 0; i < count; i++) {
+        const fromLeft = i % 2 === 0;
+        fxParticles.push({
+          type: 'confetti',
+          x: fromLeft ? window.innerWidth * 0.18 : window.innerWidth * 0.82,
+          y: window.innerHeight * 0.78,
+          vx: (fromLeft ? 1 : -1) * (Math.random() * 6.5 + 2.5) + (Math.random() - 0.5) * 3,
+          vy: -(Math.random() * 11 + 6),
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 14,
+          w: Math.random() * 8 + 5,
+          h: Math.random() * 5 + 3,
+          life: 1,
+          decay: Math.random() * 0.008 + 0.006,
+          color: colors[i % colors.length]
+        });
+      }
+    }
+
+    function spawnFloatingYearText(x, y, label) {
+      const el = document.createElement('div');
+      el.className = 'floating-ny-text';
+      el.textContent = label || `✨ ${getActiveYear()} ✨`;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1850);
+    }
+
+    let lastCardBurst = 0;
+    function animateAllCanvases(now) {
+      spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
+      for (const s of sparkles) {
+        s.y += s.vy;
+        if (s.y < -10) { s.y = spCanvas.height + 10; s.x = Math.random() * spCanvas.width; }
+        const alpha = 0.22 + 0.55 * (0.5 + 0.5 * Math.sin(now * 0.003 + s.phase));
+        spCtx.fillStyle = s.gold ? `rgba(255, 215, 0, ${alpha})` : `rgba(255, 255, 255, ${alpha * 0.7})`;
+        spCtx.beginPath();
+        spCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        spCtx.fill();
+      }
+
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.life -= p.decay;
+        if (p.life <= 0) { fxParticles.splice(i, 1); continue; }
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.type === 'spark') {
+          p.vx *= 0.97;
+          p.vy = p.vy * 0.97 + 0.08;
+          fxCtx.globalAlpha = p.life;
+          fxCtx.fillStyle = p.color;
+          fxCtx.shadowColor = p.color;
+          fxCtx.shadowBlur = 10;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.shadowBlur = 0;
+        } else {
+          p.vy += 0.24;
+          p.vx *= 0.99;
+          p.rot += p.vrot;
+          fxCtx.save();
+          fxCtx.globalAlpha = p.life;
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate((p.rot * Math.PI) / 180);
+          fxCtx.fillStyle = p.color;
+          fxCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          fxCtx.restore();
+        }
+      }
+      fxCtx.globalAlpha = 1;
+
+      renderXLikeAnimations(now);
+
+      cardCtx.fillStyle = 'rgba(5, 5, 8, 0.24)';
+      cardCtx.fillRect(0, 0, cardCanvas.width, cardCanvas.height);
+      const burstInterval = now < displayFireworksBoostUntil ? 260 : 1250;
+      if (now - lastCardBurst > burstInterval) {
+        spawnCardBurst(undefined, undefined, now < displayFireworksBoostUntil ? 34 : 22);
+        lastCardBurst = now;
+      }
+      for (let i = cardParticles.length - 1; i >= 0; i--) {
+        const cp = cardParticles[i];
+        cp.life -= 0.022;
+        if (cp.life <= 0) { cardParticles.splice(i, 1); continue; }
+        cp.x += cp.vx;
+        cp.y += cp.vy;
+        cp.vy += 0.03;
+        cardCtx.globalAlpha = cp.life;
+        cardCtx.fillStyle = cp.color;
+        cardCtx.beginPath();
+        cardCtx.arc(cp.x, cp.y, 1.8, 0, Math.PI * 2);
+        cardCtx.fill();
+      }
+      cardCtx.globalAlpha = 1;
+
+      requestAnimationFrame(animateAllCanvases);
+    }
+
+    /* =====================================================================
+       INTERACTIVE PROFILE EFFECTS
+       ===================================================================== */
+    function triggerClimbOutEntrance() {
+      const ring = document.getElementById('avatarRing');
+      ring.classList.remove('climbing');
+      void ring.offsetWidth;
+      ring.classList.add('climbing');
+      const r = ring.getBoundingClientRect();
+      launchGoldFireworks(r.left + r.width / 2, r.top + r.height / 2, 28);
+    }
+
+    // Click on display card -> Real-time fireworks animated effects interface
+    document.getElementById('nyCard').addEventListener('click', (e) => {
+      triggerDisplayRealtimeFireworks(e.clientX, e.clientY);
+    });
+
+    // Follow -> Following + Fairy Lights Ignition + Live Follower Count Sync
+    document.getElementById('followBtn').addEventListener('click', function () {
+      isFollowing = !isFollowing;
+      this.classList.toggle('following', isFollowing);
+      document.getElementById('followText').textContent = isFollowing ? 'Following' : 'Follow';
+      document.getElementById('followIcon').className = isFollowing ? 'fa-solid fa-user-check' : 'fa-solid fa-user-plus';
+      renderFollowCounts(true);
+
+      if (isFollowing) {
+        document.getElementById('fairyLights').classList.add('on');
+        document.getElementById('fairyToggleBtn').classList.add('active-glow');
+        const r = this.getBoundingClientRect();
+        launchGoldFireworks(r.left + r.width / 2, r.top + r.height / 2, 34);
+        spawnFloatingYearText(r.left + r.width / 2, r.top - 8, '✨ Following! ✨');
+      }
+    });
+
+    // Fairy Lights & Blackout Wall Toggles
+    const toggleFairy = () => {
+      const on = document.getElementById('fairyLights').classList.toggle('on');
+      document.getElementById('fairyToggleBtn').classList.toggle('active-glow', on);
+    };
+    document.getElementById('fairyToggleBtn').addEventListener('click', toggleFairy);
+    document.getElementById('navFairyBtn').addEventListener('click', toggleFairy);
+
+    document.getElementById('blackWallBtn').addEventListener('click', function () {
+      const on = document.getElementById('stageShell').classList.toggle('blackout-wall');
+      this.classList.toggle('active-glow', on);
+    });
+
+    // Sliding Cardboard Message Drawer Reveal
+    const toggleDrawer = () => {
+      const drawer = document.getElementById('messageDrawer');
+      const open = drawer.classList.toggle('open');
+      document.getElementById('drawerTriggerBtn').setAttribute('aria-expanded', String(open));
+      document.getElementById('drawerStateLabel').innerHTML = open
+        ? '<i class="fa-solid fa-chevron-up"></i> Close Drawer'
+        : '<i class="fa-solid fa-up-right-from-square"></i> Slide Drawer';
+      if (open) {
+        launchConfettiCannon(70);
+        const r = drawer.getBoundingClientRect();
+        spawnFloatingYearText(r.left + r.width / 2, r.top + 10, `🎉 Happy New Year ${getActiveYear()}! 🎉`);
+      }
+    };
+    document.getElementById('drawerTriggerBtn').addEventListener('click', toggleDrawer);
+    document.getElementById('navDrawerBtn').addEventListener('click', toggleDrawer);
+    document.getElementById('drawerPopperBtn').addEventListener('click', () => {
+      launchConfettiCannon(85);
+      launchGoldFireworks(window.innerWidth * 0.5, window.innerHeight * 0.45, 50);
+    });
+
+    // Fixed ONLY ♥️ Like Button -> Launches Gold-Balloon Current Year Animation
+    let liked = false;
+    let likeCount = 2027;
+    document.getElementById('nyLikeBtn').addEventListener('click', function () {
+      liked = !liked;
+      const yr = getActiveYear();
+      this.classList.toggle('liked', liked);
+      this.setAttribute('aria-pressed', String(liked));
+      const ico = document.getElementById('nyLikeIcon');
+      ico.className = liked ? 'fa-solid fa-heart heart-ico' : 'fa-regular fa-heart heart-ico';
+      likeCount += liked ? 1 : -1;
+      document.getElementById('nyLikeCount').textContent = likeCount.toLocaleString();
+
+      if (liked) {
+        const r = this.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        triggerXYearLikeAnimation(cx, cy, yr);
+        launchGoldFireworks(cx, cy - 60, 44);
+        launchConfettiCannon(48);
+        setTimeout(() => spawnFloatingYearText(cx, cy - 130, `✨ ${yr} • Happy New Year! ✨`), 320);
+      }
+    });
+
+    // Repost, Bookmark, Share, Confetti &  Year Controls
+    let reposted = false;
+    document.getElementById('repostBtn').addEventListener('click', function () {
+      reposted = !reposted;
+      this.style.color = reposted ? '#22c55e' : '';
+      document.getElementById('repostCount').textContent = reposted ? '128' : '127';
+    });
+
+    let bookmarked = false;
+    document.getElementById('bookmarkBtn').addEventListener('click', function () {
+      bookmarked = !bookmarked;
+      this.innerHTML = bookmarked ? '<i class="fa-solid fa-bookmark" style="color:var(--p)"></i>' : '<i class="fa-regular fa-bookmark"></i>';
+    });
+
+    document.getElementById('shareProfileBtn').addEventListener('click', async () => {
+      const shareText = `Happy New Year ${getActiveYear()} from ✵Cryptic☥Vibes✵ (https://x.com/999xAURA)!`;
+      if (navigator.share) {
+        try { await navigator.share({ title: document.title, text: shareText }); } catch (_) {}
+      } else if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(shareText); } catch (_) {}
+        spawnFloatingYearText(window.innerWidth * 0.5, window.innerHeight * 0.5, 'Copied Share Text!');
+      }
+    });
+
+    document.getElementById('confettiCannonBtn').addEventListener('click', () => {
+      launchConfettiCannon(90);
+      launchGoldFireworks(window.innerWidth * 0.5, window.innerHeight * 0.35, 65);
+    });
+    document.getElementById('runSequenceBtn').addEventListener('click', () => runNewYearSequence(getActiveYear()));
+    document.getElementById('navSequenceBtn').addEventListener('click', () => runNewYearSequence(getActiveYear()));
+
+    document.getElementById('nextYearBtn').addEventListener('click', () => {
+      yearOffset += 1;
+      updateRealTimeClock();
+      runNewYearSequence(getActiveYear());
+    });
+    document.getElementById('resetYearBtn').addEventListener('click', () => {
+      yearOffset = 0;
+      updateRealTimeClock();
+      spawnFloatingYearText(window.innerWidth * 0.5, 90, `Synced to Live ${getActiveYear()}`);
+    });
+
+    /* =====================================================================
+       BOOT
+       ===================================================================== */
+    window.addEventListener('resize', resizeCanvases);
+    loadTheme();
+    buildFairyLights();
+    resizeCanvases();
+    initSparkles();
+    loadCachedXProfile();
+    offlineRenderPlaylist();
+    if (offlinePlaylist.length > 0 && offlineCurrentSongIndex !== -1) {
+      offlineLoadSong(offlineCurrentSongIndex);
+    }
+    attemptOfflineAutoplay();
+    updateRealTimeClock();
+    fetchXProfileLiveStatus();
+    setInterval(updateRealTimeClock, 1000);
+    setInterval(fetchXProfileLiveStatus, 30000);
+    requestAnimationFrame(animateAllCanvases);
+
+    // Auto-run 1, 2, 3 -> New Year & Character Portal Show on Jan 1, 2, 3
+    (function autoTriggerOnNewYearDays() {
+      const now = new Date();
+      if (now.getMonth() === 0 && now.getDate() >= 1 && now.getDate() <= 3) {
+        setTimeout(() => runNewYearSequence(now.getFullYear()), 650);
+      }
+    })();
+
+    /* =====================================================================
+       INLINE PWA MANIFEST, MASKABLE ICONS, SERVICE WORKER & INSTALL TOAST
+       (Follows System Theme UI via CSS Variables + __HexPWASyncTheme)
+       ===================================================================== */
+    (function initSingleFilePWA() {
+      let manifestBlobUrl = null;
+      let deferredInstallPrompt = null;
+      const DISMISS_KEY = 'hex_pwa_install_dismissed_v1';
+
+      function makeSvgIconDataUrl(primary, bg, accent, maskable) {
+        const pad = maskable ? 12 : 0;
+        const inner = 100 - pad * 2;
+        const svg =
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+          `<rect width="100" height="100" rx="${maskable ? 0 : 22}" fill="${bg}"/>` +
+          `<circle cx="50" cy="50" r="${inner * 0.42}" fill="none" stroke="${primary}" stroke-width="5"/>` +
+          `<circle cx="50" cy="50" r="${inner * 0.3}" fill="${primary}" opacity="0.22"/>` +
+          `<text x="50" y="49" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="900" font-size="18">HEX</text>` +
+          `<text x="50" y="65" text-anchor="middle" fill="${accent}" font-family="system-ui,sans-serif" font-weight="800" font-size="11">AI</text>` +
+          `</svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function buildAndAttachManifest() {
+        const c = getSystemThemeColors();
+        const iconAny = makeSvgIconDataUrl(c.p, c.b1, '#ffd700', false);
+        const iconMask = makeSvgIconDataUrl(c.p, c.b1, '#ffd700', true);
+        const baseHref = window.location.href.split('#')[0];
+        const scopePath = window.location.pathname.replace(/[^/]*$/, '') || '/';
+
+        const manifest = {
+          name: '✵Cryptic☥Vibes✵ (@999xAURA) — New Year Portal',
+          short_name: 'HEX AI Portal',
+          description: 'Realtime X Profile & New Year Portal with 70+ themes, fireworks, and animated character show.',
+          id: baseHref,
+          start_url: baseHref,
+          scope: scopePath,
+          display: 'standalone',
+          display_override: ['window-controls-overlay', 'standalone', 'minimal-ui'],
+          orientation: 'portrait-primary',
+          theme_color: c.p,
+          background_color: c.b1,
+          categories: ['entertainment', 'social', 'utilities'],
+          icons: [
+            { src: iconAny, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
+            { src: iconAny, sizes: '512x512', type: 'image/svg+xml', purpose: 'any' },
+            { src: iconMask, sizes: '192x192', type: 'image/svg+xml', purpose: 'maskable' },
+            { src: iconMask, sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' }
+          ],
+          shortcuts: [
+            {
+              name: 'Portal Show',
+              short_name: 'Portal Show',
+              description: 'Replay the Black Hole Character & Orange Cat show',
+              url: baseHref + '#portal-show',
+              icons: [{ src: iconAny, sizes: '192x192', type: 'image/svg+xml' }]
+            },
+            {
+              name: '1,2,3 New Year Show',
+              short_name: '1,2,3 Show',
+              description: 'Launch the New Year countdown sequence',
+              url: baseHref + '#sequence',
+              icons: [{ src: iconAny, sizes: '192x192', type: 'image/svg+xml' }]
+            }
+          ]
+        };
+
+        try {
+          if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          manifestBlobUrl = URL.createObjectURL(blob);
+          const link = document.getElementById('pwa-manifest-link');
+          if (link) link.setAttribute('href', manifestBlobUrl);
+          const appleIcon = document.getElementById('pwa-apple-icon');
+          if (appleIcon) appleIcon.setAttribute('href', iconAny);
+        } catch (_) {}
+      }
+
+      // Hook into your existing notifyThemeChange()
+      window.__HexPWASyncTheme = buildAndAttachManifest;
+      buildAndAttachManifest();
+
+      // Register lightweight inline Service Worker for offline shell caching
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        try {
+          const swCode = `
+            const CACHE = 'hex-portal-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+              e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./']).catch(() => {})));
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (_) {}
+      }
+
+      // Install Notification Banner Logic
+      const toast = document.getElementById('pwaInstallToast');
+      const installBtn = document.getElementById('pwaInstallBtn');
+      const dismissBtn = document.getElementById('pwaDismissBtn');
+      const descEl = document.getElementById('pwaToastDesc');
+
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const wasDismissed = (() => {
+        try { return sessionStorage.getItem(DISMISS_KEY) === '1'; } catch (_) { return false; }
+      })();
+
+      function showInstallToast(isIosHint) {
+        if (isStandalone || wasDismissed || !toast) return;
+        if (isIosHint && descEl) {
+          descEl.textContent = 'Tap Share → "Add to Home Screen" for full standalone app mode.';
+          if (installBtn) installBtn.innerHTML = '<i class="fa-solid fa-share-from-square"></i> Guide';
+        }
+        toast.classList.add('show');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        setTimeout(() => showInstallToast(false), 1800);
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (toast) toast.classList.remove('show');
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            try { await deferredInstallPrompt.userChoice; } catch (_) {}
+            deferredInstallPrompt = null;
+            if (toast) toast.classList.remove('show');
+          } else {
+            alert('To install this app: open your browser menu and select "Add to Home Screen" or "Install App".');
+            if (toast) toast.classList.remove('show');
+          }
+        });
+      }
+
+      if (dismissBtn) {
+        dismissBtn.addEventListener('click', () => {
+          try { sessionStorage.setItem(DISMISS_KEY, '1'); } catch (_) {}
+          if (toast) toast.classList.remove('show');
+        });
+      }
+
+      // iOS Safari manual install hint (does not fire beforeinstallprompt)
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      if (isIos && !isStandalone && !wasDismissed) {
+        setTimeout(() => showInstallToast(true), 2400);
+      }
+
+      // Handle PWA shortcut deep links
+      if (window.location.hash === '#portal-show') {
+        setTimeout(() => { if (typeof runCharacterPortalShow === 'function') runCharacterPortalShow(); }, 900);
+      } else if (window.location.hash === '#sequence') {
+        setTimeout(() => { if (typeof runNewYearSequence === 'function') runNewYearSequence(getActiveYear()); }, 900);
+      }
+    })();
+  </script>
+<script>
+// Disable right-click
+document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function ctrlShiftKey(e, keyCode) {
+  return e.ctrlKey && e.shiftKey && e.keyCode === keyCode.charCodeAt(0);
+}
+
+document.onkeydown = (e) => {
+  // Disable F12, Ctrl + Shift + I, Ctrl + Shift + J, Ctrl + U
+  if (
+    event.keyCode === 123 ||
+    ctrlShiftKey(e, 'I') ||
+    ctrlShiftKey(e, 'J') ||
+    ctrlShiftKey(e, 'C') ||
+    (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0))
+  )
+    return false;
+};
+</script>
+<script>
+ if (typeof document.onselectstart!="undefined" ) {
+  document.onselectstart=new Function ("return false" );
+ }
+ else {
+  document.onmousedown=new Function ("return false" );
+  document.onmouseup=new Function ("return true" );
+ }
+</script>
+<script>
+(function (window, document) {
+  'use strict';
+
+  /* Idempotent install — loading the script twice is a no-op. */
+  if (window.XSSGuard && window.HexGuard) return;
+
+  /* ======================================================================
+     PART 1 — ALLOW-LIST XSS SANITIZER
+     ====================================================================== */
+  var XSSGuard = (function () {
+
+    var ALLOWED_TAGS = new Set([
+      'a','abbr','b','bdi','bdo','blockquote','br','caption','cite','code',
+      'col','colgroup','dd','del','details','dfn','div','dl','dt','em',
+      'figcaption','figure','h1','h2','h3','h4','h5','h6','hr','i','img',
+      'ins','kbd','li','mark','ol','p','pre','q','rp','rt','ruby','s','samp',
+      'small','span','strong','sub','summary','sup','table','tbody','td',
+      'tfoot','th','thead','time','tr','u','ul','var','wbr'
+    ]);
+
+    var FORBID_TAGS = new Set([
+      'script','style','iframe','frame','frameset','object','embed','applet',
+      'link','meta','base','form','input','button','textarea','select',
+      'option','optgroup','svg','math','template','noscript','noembed',
+      'noframes','xmp','plaintext','title','head','body','html','marquee',
+      'bgsound','audio','video','source','track','canvas','portal','dialog',
+      'slot','param'
+    ]);
+
+    var ALLOWED_ATTRS = new Set([
+      'abbr','align','alt','cite','class','colspan','datetime','dir','height',
+      'href','hreflang','id','lang','loading','name','open','referrerpolicy',
+      'rel','reversed','role','rowspan','scope','size','span','src','start',
+      'target','title','type','value','width','decoding'
+    ]);
+
+    var URL_ATTRS = new Set([
+      'href','src','cite','action','formaction','poster','background',
+      'longdesc','usemap','xlink:href'
+    ]);
+
+    var SAFE_SCHEMES = /^(?:https?|mailto|tel|ftp):/i;
+    var DATA_IMAGE   = /^data:image\/(?:png|gif|jpe?g|webp|bmp|avif);base64,[a-z0-9+/=]+$/i;
+    var ATTR_NAME    = /^[a-z][a-z0-9-]*$/;
+    var CTRL_CHARS   = /[\u0000-\u0020\u007f-\u00a0\u1680\u2000-\u200f\u2028\u2029\u202f\u205f\u3000\ufeff]/g;
+
+    /* Strip control / zero-width characters used to smuggle "java\nscript:"
+       style schemes past naive filters. */
+    function compact(v) { return String(v).replace(CTRL_CHARS, ''); }
+
+    function isSafeURL(value, allowDataImage) {
+      var v = compact(value);
+      if (!v) return true;
+      if (v.charAt(0) === '#' || v.charAt(0) === '?' || v.charAt(0) === '/') return true;
+      if (v.indexOf('./') === 0 || v.indexOf('../') === 0) return true;
+      if (SAFE_SCHEMES.test(v)) return true;
+      if (allowDataImage && DATA_IMAGE.test(v)) return true;
+      return false;
+    }
+
+    function cleanNode(node, doc) {
+      /* Text is always safe once re-serialised. */
+      if (node.nodeType === 3) return doc.createTextNode(node.nodeValue);
+
+      /* Comments, CDATA, processing instructions — drop. */
+      if (node.nodeType !== 1) return null;
+
+      var tag = node.tagName.toLowerCase();
+      if (FORBID_TAGS.has(tag)) return null;
+
+      var keep = ALLOWED_TAGS.has(tag);
+      var target = keep ? doc.createElement(tag) : doc.createDocumentFragment();
+
+      if (keep) {
+        var attrs = Array.prototype.slice.call(node.attributes);
+        for (var i = 0; i < attrs.length; i++) {
+          var name  = attrs[i].name.toLowerCase();
+          var value = attrs[i].value;
+
+          if (!ATTR_NAME.test(name)) continue;                // weird names
+          if (name.indexOf('on') === 0) continue;             // onerror, onload, …
+          if (name === 'style') continue;                     // css exfil surface
+          if (!ALLOWED_ATTRS.has(name) &&
+              name.indexOf('aria-') !== 0 &&
+              name.indexOf('data-') !== 0) continue;
+
+          if (URL_ATTRS.has(name) &&
+              !isSafeURL(value, tag === 'img' && name === 'src')) continue;
+
+          try { target.setAttribute(name, value); } catch (e) { /* ignore */ }
+        }
+
+        if (tag === 'a' && target.getAttribute('href')) {
+          target.setAttribute('rel', 'noopener noreferrer nofollow');
+          if (!target.getAttribute('target')) target.setAttribute('target', '_blank');
+        }
+        if (tag === 'img') {
+          if (!target.hasAttribute('alt')) target.setAttribute('alt', '');
+          target.setAttribute('loading', 'lazy');
+          target.setAttribute('referrerpolicy', 'no-referrer');
+        }
+      }
+
+      var children = Array.prototype.slice.call(node.childNodes);
+      for (var c = 0; c < children.length; c++) {
+        var cleaned = cleanNode(children[c], doc);
+        if (cleaned) target.appendChild(cleaned);
+      }
+      return target;
+    }
+
+    /**
+     * Sanitize untrusted HTML.
+     * @param {string} dirty
+     * @returns {string} safe HTML
+     */
+    function sanitize(dirty) {
+      if (dirty == null) return '';
+      var doc = new DOMParser().parseFromString(
+        '<!doctype html><html><body>' + String(dirty), 'text/html'
+      );
+      var out = doc.createElement('div');
+      var kids = Array.prototype.slice.call(doc.body.childNodes);
+      for (var i = 0; i < kids.length; i++) {
+        var cleaned = cleanNode(kids[i], doc);
+        if (cleaned) out.appendChild(cleaned);
+      }
+      return out.innerHTML;
+    }
+
+    /**
+     * Sanitize and return a detached element ready to insert.
+     * @param {string} dirty
+     * @returns {HTMLElement}
+     */
+    function sanitizeToElement(dirty) {
+      var holder = document.createElement('div');
+      holder.innerHTML = sanitize(dirty);
+      return holder;
+    }
+
+    return {
+      sanitize: sanitize,
+      sanitizeToElement: sanitizeToElement,
+      ALLOWED_TAGS: ALLOWED_TAGS,
+      FORBID_TAGS: FORBID_TAGS,
+      ALLOWED_ATTRS: ALLOWED_ATTRS
+    };
+  })();
+
+  /* ======================================================================
+     PART 2 — RUNTIME HARDENING
+     ====================================================================== */
+  var HexGuard = (function () {
+
+    var config = {
+      autoStart:        true,        // boot on DOMContentLoaded
+      profile:          'balanced',  // 'balanced' | 'strict'
+      hotkeys:          true,
+      contextMenu:      true,
+      drag:             true,
+      selection:        true,
+      consoleBlackout:  false,       // off — SDR apps log status here
+      devtoolsDetect:   'log',       // 'off' | 'log' | 'punish'
+      sourceNoise:      false,       // off — mutates the live DOM
+      punishWindowMs:   60000,
+      punishStrikes:    3
+    };
+
+    var status = {
+      started: false,
+      hotkeys: false, contextMenu: false, drag: false, selection: false,
+      console: false, devtools: false, sourceNoise: false
+    };
+
+    var timers    = [];
+    var listeners = [];
+    var punishState = { last: 0, strikes: 0 };
+
+    /* --------------------------------------------------------- utilities */
+    function nowStr() {
+      var d = new Date();
+      return String(d.getHours()).padStart(2, '0') + ':' +
+             String(d.getMinutes()).padStart(2, '0') + ':' +
+             String(d.getSeconds()).padStart(2, '0');
+    }
+
+    function emit(type, detail) {
+      try {
+        document.dispatchEvent(new CustomEvent('hexguard:' + type, { detail: detail }));
+      } catch (e) { /* ignore */ }
+    }
+
+    function log(msg, level) {
+      emit('log', { time: nowStr(), message: msg, level: level || 'info' });
+    }
+
+    function isNative(fn) {
+      try {
+        return typeof fn === 'function' &&
+          /\{\s*\[native code\]\s*\}/.test(Function.prototype.toString.call(fn));
+      } catch (e) { return false; }
+    }
+
+    function exempt(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest('[data-hexguard-allow]');
+    }
+
+    function isFormField(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest(
+        'input, textarea, select, [contenteditable=""], [contenteditable="true"]'
+      );
+    }
+
+    function isMedia(target) {
+      if (!target || !target.closest) return false;
+      return !!target.closest('audio, video, canvas, picture');
+    }
+
+    function addListener(target, type, handler, options) {
+      target.addEventListener(type, handler, options);
+      listeners.push({ target: target, type: type, handler: handler, options: options });
+    }
+
+    /* ------------------------------------------------------------ punish */
+    function punish(reason) {
+      var t = Date.now();
+      if (t - punishState.last < config.punishWindowMs) {
+        punishState.strikes++;
+        if (punishState.strikes < config.punishStrikes) return;
+      } else {
+        punishState.strikes = 1;
+      }
+      punishState.last = t;
+
+      emit('punish', { reason: reason, time: t });
+      log('PUNISH: ' + reason, 'error');
+
+      if (config.devtoolsDetect === 'punish') {
+        try {
+          document.documentElement.innerHTML = '';
+          window.location.reload();
+        } catch (e) { /* ignore */ }
+      }
+    }
+
+    /* ------------------------------------------------------ DevTools watch */
+    function startAntiDevTools() {
+      if (status.devtools || config.devtoolsDetect === 'off') return;
+      status.devtools = true;
+
+      var TOL_MS       = 150;
+      var VIEWPORT_TOL = 240;
+      var strikes      = 0;
+
+      function tick() {
+        if (document.hidden) return;
+
+        /* Spoof detection: primitives we rely on were patched. */
+        if (!isNative(Date.now) ||
+            !isNative(window.eval) ||
+            !isNative(Function.prototype.toString)) {
+          log('runtime tampering detected', 'warn');
+          if (config.devtoolsDetect === 'punish') punish('runtime tampering detected');
+          return;
+        }
+
+        /* `debugger` only pauses when a debugger is attached. */
+        var t0 = performance.now();
+        // eslint-disable-next-line no-debugger
+        debugger;
+        var delta = performance.now() - t0;
+
+        var wDelta = Math.abs(window.outerWidth  - window.innerWidth);
+        var hDelta = Math.abs(window.outerHeight - window.innerHeight);
+
+        var suspicious = delta > TOL_MS ||
+                         wDelta > VIEWPORT_TOL ||
+                         hDelta > VIEWPORT_TOL;
+
+        strikes = suspicious ? strikes + 1 : Math.max(0, strikes - 1);
+
+        if (strikes >= 3) {
+          strikes = 0;
+          log('DevTools detected', 'warn');
+          if (config.devtoolsDetect === 'punish') punish('DevTools detected');
+        }
+      }
+
+      timers.push(window.setInterval(tick, 1000));
+      log('DevTools watchdog started');
+    }
+
+    /* -------------------------------------------------------------- hotkeys */
+    function startHotkeys() {
+      if (status.hotkeys || !config.hotkeys) return;
+      status.hotkeys = true;
+
+      var BLOCKED = [
+        { ctrl: false, shift: false, alt: false, meta: false, key: 'F12', code: 123, label: 'F12' },
+        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'I', code: 73,  label: 'Ctrl+Shift+I' },
+        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'J', code: 74,  label: 'Ctrl+Shift+J' },
+        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'C', code: 67,  label: 'Ctrl+Shift+C' },
+        { ctrl: true,  shift: true,  alt: false, meta: false, key: 'K', code: 75,  label: 'Ctrl+Shift+K' },
+        { ctrl: true,  shift: false, alt: false, meta: false, key: 'U', code: 85,  label: 'Ctrl+U' },
+        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'I', code: 73,  label: 'Cmd+Alt+I' },
+        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'J', code: 74,  label: 'Cmd+Alt+J' },
+        { ctrl: false, shift: false, alt: true,  meta: true,  key: 'C', code: 67,  label: 'Cmd+Alt+C' }
+      ];
+
+      function match(ev, r) {
+        return r.ctrl === ev.ctrlKey && r.shift === ev.shiftKey &&
+               r.alt  === ev.altKey  && r.meta  === ev.metaKey &&
+               ((ev.key || '').toUpperCase() === r.key ||
+                ev.keyCode === r.code || ev.which === r.code);
+      }
+
+      addListener(document, 'keydown', function (ev) {
+        for (var i = 0; i < BLOCKED.length; i++) {
+          if (match(ev, BLOCKED[i])) {
+            /* preventDefault only — the app's own handlers still fire. */
+            ev.preventDefault();
+            log('blocked hotkey ' + BLOCKED[i].label);
+            return;
+          }
+        }
+      }, true);
+
+      log('hotkey lockdown active');
+    }
+
+    /* -------------------------------------------------------- context menu */
+    function startContextMenu() {
+      if (status.contextMenu || !config.contextMenu) return;
+      status.contextMenu = true;
+      addListener(document, 'contextmenu', function (ev) {
+        if (isFormField(ev.target) || exempt(ev.target)) return;
+        ev.preventDefault();
+        log('context menu blocked');
+      }, true);
+    }
+
+    /* --------------------------------------------------------------- drag */
+    function startDrag() {
+      if (status.drag || !config.drag) return;
+      status.drag = true;
+      addListener(document, 'dragstart', function (ev) {
+        if (isFormField(ev.target) || isMedia(ev.target) || exempt(ev.target)) return;
+        ev.preventDefault();
+      }, true);
+    }
+
+    /* ---------------------------------------------------------- selection */
+    function startSelection() {
+      if (status.selection || !config.selection) return;
+      status.selection = true;
+      addListener(document, 'selectstart', function (ev) {
+        if (isFormField(ev.target) || exempt(ev.target)) return;
+        ev.preventDefault();
+      }, true);
+    }
+
+    /* ------------------------------------------------------------ console */
+    function startConsoleBlackout() {
+      if (status.console || !config.consoleBlackout) return;
+      status.console = true;
+      var noop = function () { return null; };
+      var methods = [
+        'log','debug','warn','error','info','dir','dirxml','assert','table',
+        'trace','group','groupCollapsed','groupEnd','time','timeEnd','timeLog',
+        'profile','profileEnd','count','countReset'
+      ];
+      for (var i = 0; i < methods.length; i++) {
+        try { console[methods[i]] = noop; } catch (e) { /* frozen console */ }
+      }
+      log('console output blacked out');
+    }
+
+    /* -------------------------------------------------------- source noise */
+    var NOISE_SKIP = new Set([
+      'script','style','link','meta','title','textarea','input','select',
+      'option','iframe','canvas','svg','template','video','audio','picture',
+      'object','embed'
+    ]);
+
+    function rnd(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function rndStr(min, max) {
+      var a = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      var out = '', n = rnd(min, max);
+      for (var i = 0; i < n; i++) out += a.charAt(Math.floor(Math.random() * a.length));
+      return out;
+    }
+
+    function applyNoise() {
+      var body = document.body;
+      if (!body) return;
+      var els = body.querySelectorAll('*'), budget = 400;
+      for (var i = 0; i < els.length && budget > 0; i++) {
+        var el = els[i];
+        if (el.hasAttribute('data-hexguard-done')) continue;
+        if (el.closest('[data-hexguard-allow]')) continue;
+        if (NOISE_SKIP.has(el.tagName.toLowerCase())) continue;
+        el.setAttribute('data-hexguard-done', '');
+        budget--;
+
+        var ac = rnd(3, 10);
+        for (var a = 0; a < ac; a++) {
+          try { el.setAttribute(rndStr(6, 12), Math.random() < 0.5 ? rndStr(2, 8) : ''); }
+          catch (e) { /* invalid name, ignore */ }
+        }
+        var cc = rnd(1, 3);
+        for (var k = 0; k < cc; k++) {
+          try { el.classList.add(rndStr(6, 20)); } catch (e) { /* ignore */ }
+        }
+      }
+    }
+
+    function startSourceNoise() {
+      if (status.sourceNoise || !config.sourceNoise) return;
+      status.sourceNoise = true;
+      var run = function () { try { applyNoise(); } catch (e) { /* never break page */ } };
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(run, { timeout: 2000 });
+      } else {
+        window.setTimeout(run, 700);
+      }
+      log('DOM source noise scheduled');
+    }
+
+    /* ----------------------------------------------------------- lifecycle */
+    function start(profile) {
+      if (profile === 'strict') {
+        config.profile = 'strict';
+        config.consoleBlackout = true;
+        config.devtoolsDetect  = 'punish';
+      }
+      if (status.started) return status;
+      status.started = true;
+      startHotkeys();
+      startContextMenu();
+      startDrag();
+      startSelection();
+      startConsoleBlackout();
+      startSourceNoise();
+      startAntiDevTools();
+      emit('start', status);
+      return status;
+    }
+
+    function stop() {
+      for (var i = 0; i < timers.length; i++) window.clearInterval(timers[i]);
+      timers.length = 0;
+      for (var j = 0; j < listeners.length; j++) {
+        var l = listeners[j];
+        try { l.target.removeEventListener(l.type, l.handler, l.options); } catch (e) { /* ignore */ }
+      }
+      listeners.length = 0;
+      status.started = false;
+      emit('stop', status);
+    }
+
+    function pause()  { stop(); }
+    function resume() { return start(); }
+
+    return {
+      config: config,
+      status: status,
+      start: start, stop: stop, pause: pause, resume: resume,
+      logEvent: log,
+      isNative: isNative,
+      randomInt: rnd, randomString: rndStr
+    };
+  })();
+
+  /* ======================================================================
+     PART 3 — EXPORT + AUTO-BOOT
+     ====================================================================== */
+  window.XSSGuard = XSSGuard;
+  window.HexGuard = HexGuard;
+
+  function boot() {
+    if (HexGuard.config.autoStart) HexGuard.start();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+
+})(window, document);
+</script>
+<script>
+   document.onkeydown = function(e) {
+if(event.keyCode == 123) {
+    return false;
+}
+if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'C'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'X'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'Y'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'Z'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'V'.charCodeAt(0)){
+    return false;
+}
+if (e.keyCode == 67 && e.shiftKey && (e.ctrlKey || e.metaKey)){
+    return false;
+}
+if (e.keyCode == 'J'.charCodeAt(0) && e.altKey && (e.ctrlKey || e.metaKey)){
+    return false;
+}
+if (e.keyCode == 'I'.charCodeAt(0) && e.altKey && (e.ctrlKey || e.metaKey)){
+    return false;
+}
+if ((e.keyCode == 'V'.charCodeAt(0) && e.metaKey) || (e.metaKey && e.altKey)){
+    return false;
+}
+if (e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'S'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'H'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'A'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'F'.charCodeAt(0)){
+    return false;
+}
+if(e.ctrlKey && e.keyCode == 'E'.charCodeAt(0)){
+    return false;
+}
+}
+if (document.addEventListener) {
+    document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+    }, false);
+}else{
+    document.attachEvent('oncontextmenu', function() {
+    window.event.returnValue = false;
+    });
+}
+</script>
+</body>
+</html>
