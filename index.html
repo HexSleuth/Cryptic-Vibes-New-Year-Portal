@@ -2282,17 +2282,18 @@
     }
 
     /* =====================================================================
-       REALTIME TWITTER (X) PROFILE, FOLLOWING/FOLLOWERS & POSTS/MEDIA FETCHER
+       REALTIME TWITTER (X) LATEST POSTS, VIDEOS, REPOSTS & WEB AUDIO
        ===================================================================== */
     const X_HANDLE = '999xAURA';
-    const X_CACHE_KEY = 'hex_x_profile_cache_999xAURA_v3';
-    const X_POSTS_CACHE_KEY = 'hex_x_posts_cache_999xAURA_v3';
+    const X_CACHE_KEY = 'hex_x_profile_cache_999xAURA_v5';
+    const X_POSTS_CACHE_KEY = 'hex_x_posts_cache_999xAURA_v5';
     const X_PINNED_STATUS_URLS = [
       'https://x.com/999xAURA/status/2138639671853031550?RO=SUajBbkcE3Ba_TH8aFE&s=19',
       'https://x.com/999xAURA/status/2139189278530027788?Ki=4P-Kl8_fpfHYt6jagvA&s=19',
       'https://x.com/999xAURA/status/2139174379909173649?2A=m2NMZ_yyWfAIYjP5Wpg&s=19',
       'https://x.com/999xAURA/status/2139173895253192730?Ki=BO-hNS4QCwdA0X58gGI&s=19',
-      'https://x.com/999xAURA/status/2138504417674682545?Yg=5YOsJf3MtanoJ_gVpzQ&s=19'
+      'https://x.com/999xAURA/status/2138504417674682545?Yg=5YOsJf3MtanoJ_gVpzQ&s=19',
+      'https://x.com/999xAURA/status/2139220777480446324?2A=sdeJGdb36SJjWB2zmPo&s=19'
     ];
 
     let baseFollowing = 560;
@@ -2300,6 +2301,37 @@
     let isFollowing = false;
     let activeFeedTab = 'posts';
     let cachedLivePosts = [];
+    let lastLatestStatusId = '';
+
+    let xAudioCtx = null;
+    let xMasterGain = null;
+    const wiredMediaElements = new WeakSet();
+
+    function ensureWebAudioPipeline() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!xAudioCtx) {
+        xAudioCtx = new AudioCtx();
+        xMasterGain = xAudioCtx.createGain();
+        xMasterGain.gain.value = 1.0;
+        xMasterGain.connect(xAudioCtx.destination);
+      }
+      if (xAudioCtx.state === 'suspended') {
+        xAudioCtx.resume().catch(() => {});
+      }
+      return xAudioCtx;
+    }
+
+    function connectMediaToWebAudio(mediaEl) {
+      if (!mediaEl || wiredMediaElements.has(mediaEl)) return;
+      const ctx = ensureWebAudioPipeline();
+      if (!ctx || !xMasterGain) return;
+      try {
+        const src = ctx.createMediaElementSource(mediaEl);
+        src.connect(xMasterGain);
+        wiredMediaElements.add(mediaEl);
+      } catch (_) {}
+    }
 
     function extractStatusId(urlOrId) {
       const m = String(urlOrId || '').match(/status\/(\d+)/);
@@ -2373,6 +2405,19 @@
       } catch (_) {}
     }
 
+    function pickBestVideoUrl(item) {
+      if (!item) return '';
+      if (Array.isArray(item.variants) && item.variants.length > 0) {
+        const mp4s = item.variants
+          .filter(v => v && v.url && (!v.content_type || v.content_type.includes('mp4')))
+          .sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0));
+        if (mp4s.length > 0) return mp4s[0].url;
+        const anyUrl = item.variants.find(v => v && v.url);
+        if (anyUrl) return anyUrl.url;
+      }
+      return item.url || '';
+    }
+
     function normalizeMediaList(mediaObj, fallbackExtended) {
       const out = [];
       const pushUnique = (item) => {
@@ -2383,14 +2428,14 @@
       if (mediaObj && typeof mediaObj === 'object') {
         if (Array.isArray(mediaObj.all)) {
           mediaObj.all.forEach(m => {
-            const bestUrl = m.url || (Array.isArray(m.variants) && m.variants[0] && m.variants[0].url) || m.thumbnail_url;
+            const isVid = String(m.type || '').toLowerCase() === 'video' || String(m.type || '').toLowerCase() === 'gif';
+            const bestUrl = isVid ? (pickBestVideoUrl(m) || m.url || m.thumbnail_url) : (m.url || m.thumbnail_url);
             pushUnique({ type: m.type || 'photo', url: bestUrl, thumbnail_url: m.thumbnail_url || '' });
           });
         }
         if (Array.isArray(mediaObj.videos)) {
           mediaObj.videos.forEach(v => {
-            const mp4Var = Array.isArray(v.variants) && v.variants.find(vr => vr.content_type === 'video/mp4');
-            const bestUrl = v.url || (mp4Var && mp4Var.url) || v.thumbnail_url;
+            const bestUrl = pickBestVideoUrl(v) || v.thumbnail_url;
             pushUnique({ type: 'video', url: bestUrl, thumbnail_url: v.thumbnail_url || '' });
           });
         }
@@ -2415,66 +2460,136 @@
       return out;
     }
 
+    function normalizeTweetRecord(tw, fallbackUrl) {
+      if (!tw) return null;
+      const id = String(tw.id || extractStatusId(tw.url || fallbackUrl || ''));
+      if (tw.author) {
+        if (typeof tw.author.following === 'number') baseFollowing = tw.author.following;
+        if (typeof tw.author.followers === 'number') baseFollowers = tw.author.followers;
+      }
+      const quote = tw.quote || tw.quoted_tweet || null;
+      const isRepost = Boolean(tw.retweeted_tweet || tw.reposted_by || (quote && !tw.media));
+      const repostAuthor = (tw.retweeted_tweet && tw.retweeted_tweet.author && tw.retweeted_tweet.author.screen_name)
+        || (tw.reposted_by && tw.reposted_by.screen_name)
+        || '';
+
+      const media = normalizeMediaList(tw.media, null);
+      if (media.length === 0 && quote && quote.media) {
+        media.push(...normalizeMediaList(quote.media, null));
+      }
+
+      const rawTs = tw.created_at || (tw.created_timestamp ? tw.created_timestamp * 1000 : Date.now());
+      const parsedTs = new Date(rawTs).getTime();
+
+      return {
+        id,
+        text: tw.text || (quote && quote.text) || '',
+        url: tw.url || fallbackUrl || `https://x.com/${X_HANDLE}/status/${id}`,
+        created_at: isNaN(parsedTs) ? Date.now() : parsedTs,
+        likes: tw.likes || 0,
+        retweets: tw.retweets || 0,
+        replies: tw.replies || 0,
+        isRepost,
+        repostAuthor,
+        media
+      };
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 5500) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
+        clearTimeout(t);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        clearTimeout(t);
+        return null;
+      }
+    }
+
+    async function fetchTimelineStatusesAndMedia() {
+      const collected = [];
+      const endpoints = [
+        `https://api.fxtwitter.com/2/profile/${X_HANDLE}/statuses?with_replies=1`,
+        `https://api.fxtwitter.com/2/profile/${X_HANDLE}/media`
+      ];
+
+      const payloads = await Promise.all(endpoints.map(u => fetchJsonWithTimeout(u, 6000)));
+      payloads.forEach(data => {
+        if (!data || (data.code && Number(data.code) >= 500)) return;
+        const rawArr =
+          (Array.isArray(data.statuses) && data.statuses) ||
+          (Array.isArray(data.tweets) && data.tweets) ||
+          (Array.isArray(data.media) && data.media) ||
+          (data.data && Array.isArray(data.data.statuses) && data.data.statuses) ||
+          [];
+        rawArr.forEach(item => {
+          const rec = normalizeTweetRecord(item, item && item.url);
+          if (rec && rec.id) collected.push(rec);
+        });
+      });
+      return collected;
+    }
+
     async function fetchSingleStatus(statusUrl) {
       const id = extractStatusId(statusUrl);
       if (!id) return null;
 
-      try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 5000);
-        const r = await fetch(`https://api.fxtwitter.com/${X_HANDLE}/status/${id}`, { signal: ctrl.signal });
-        clearTimeout(t);
-        if (r.ok) {
-          const j = await r.json();
-          const tw = j && (j.tweet || j.status);
-          if (tw) {
-            if (tw.author) {
-              if (typeof tw.author.following === 'number') baseFollowing = tw.author.following;
-              if (typeof tw.author.followers === 'number') baseFollowers = tw.author.followers;
-            }
-            return {
-              id,
-              text: tw.text || '',
-              url: tw.url || `https://x.com/${X_HANDLE}/status/${id}`,
-              created_at: tw.created_at || (tw.created_timestamp ? tw.created_timestamp * 1000 : Date.now()),
-              likes: tw.likes || 0,
-              retweets: tw.retweets || 0,
-              replies: tw.replies || 0,
-              media: normalizeMediaList(tw.media, null)
-            };
-          }
-        }
-      } catch (_) {}
+      const fx = await fetchJsonWithTimeout(`https://api.fxtwitter.com/${X_HANDLE}/status/${id}`, 5000);
+      if (fx && (fx.tweet || fx.status)) {
+        return normalizeTweetRecord(fx.tweet || fx.status, statusUrl);
+      }
 
-      try {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 5000);
-        const r = await fetch(`https://api.vxtwitter.com/${X_HANDLE}/status/${id}`, { signal: ctrl.signal });
-        clearTimeout(t);
-        if (r.ok) {
-          const vx = await r.json();
-          if (vx && (vx.text || vx.mediaURLs || vx.media_extended)) {
-            const media = normalizeMediaList(null, vx.media_extended);
-            if (media.length === 0 && Array.isArray(vx.mediaURLs)) {
-              vx.mediaURLs.forEach(u => media.push({
-                type: /\.(mp4|webm|mov)(\?|$)/i.test(u) ? 'video' : 'photo',
-                url: u,
-                thumbnail_url: ''
-              }));
-            }
-            return {
-              id,
-              text: vx.text || '',
-              url: vx.tweetURL || `https://x.com/${X_HANDLE}/status/${id}`,
-              created_at: vx.date_epoch ? vx.date_epoch * 1000 : Date.now(),
-              likes: vx.likes || 0,
-              retweets: vx.retweets || 0,
-              replies: vx.replies || 0,
-              media
-            };
-          }
+      const vx = await fetchJsonWithTimeout(`https://api.vxtwitter.com/${X_HANDLE}/status/${id}`, 5000);
+      if (vx && (vx.text || vx.mediaURLs || vx.media_extended)) {
+        const media = normalizeMediaList(null, vx.media_extended);
+        if (media.length === 0 && Array.isArray(vx.mediaURLs)) {
+          vx.mediaURLs.forEach(u => media.push({
+            type: /\.(mp4|webm|mov|m3u8)(\?|$)/i.test(u) ? 'video' : 'photo',
+            url: u,
+            thumbnail_url: ''
+          }));
         }
-      } catch (_) {}
+        return {
+          id,
+          text: vx.text || '',
+          url: vx.tweetURL || `https://x.com/${X_HANDLE}/status/${id}`,
+          created_at: vx.date_epoch ? vx.date_epoch * 1000 : Date.now(),
+          likes: vx.likes || 0,
+          retweets: vx.retweets || 0,
+          replies: vx.replies || 0,
+          isRepost: false,
+          repostAuthor: '',
+          media
+        };
+      }
+
+      const syn = await fetchJsonWithTimeout(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&token=x`, 4500);
+      if (syn && (syn.text || syn.mediaDetails)) {
+        const synMedia = Array.isArray(syn.mediaDetails) ? syn.mediaDetails.map(md => {
+          const variants = md.video_info && Array.isArray(md.video_info.variants) ? md.video_info.variants : [];
+          const bestMp4 = variants.filter(v => v.content_type === 'video/mp4').sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
+          return {
+            type: md.type === 'video' ? 'video' : (md.type === 'animated_gif' ? 'gif' : 'photo'),
+            url: (bestMp4 && bestMp4.url) || md.media_url_https || '',
+            thumbnail_url: md.media_url_https || ''
+          };
+        }).filter(x => x.url) : [];
+        return {
+          id,
+          text: syn.text || '',
+          url: `https://x.com/${X_HANDLE}/status/${id}`,
+          created_at: syn.created_at ? new Date(syn.created_at).getTime() : Date.now(),
+          likes: syn.favorite_count || 0,
+          retweets: syn.retweet_count || 0,
+          replies: syn.reply_count || 0,
+          isRepost: false,
+          repostAuthor: '',
+          media: synMedia
+        };
+      }
 
       return {
         id,
@@ -2484,6 +2599,8 @@
         likes: 0,
         retweets: 0,
         replies: 0,
+        isRepost: false,
+        repostAuthor: '',
         media: []
       };
     }
@@ -2497,12 +2614,27 @@
         const poster = m.thumbnail_url || '';
         if (!url) return '';
         if (type === 'video' || type === 'gif' || /\.(mp4|webm|mov|m3u8)(\?|$)/i.test(url)) {
-          const loopAttr = type === 'gif' ? 'loop muted autoplay' : 'controls';
-          return `<div class="x-video-wrap"><video class="x-media-item" src="${escapeHtml(url)}" poster="${escapeHtml(poster)}" playsinline preload="metadata" ${loopAttr}></video></div>`;
+          const isGif = type === 'gif';
+          const attrs = isGif ? 'loop muted autoplay' : 'controls';
+          return `<div class="x-video-wrap"><video class="x-media-item x-web-audio-video" src="${escapeHtml(url)}" poster="${escapeHtml(poster)}" crossorigin="anonymous" playsinline preload="metadata" ${attrs}></video></div>`;
         }
         return `<img class="x-media-item" src="${escapeHtml(url)}" alt="X post media" loading="lazy" referrerpolicy="no-referrer" />`;
       }).join('');
       return items ? `<div class="${cls}">${items}</div>` : '';
+    }
+
+    function bindWebAudioToFeedVideos() {
+      const container = document.getElementById('liveXFeedContainer');
+      if (!container) return;
+      container.querySelectorAll('video.x-web-audio-video').forEach(vid => {
+        if (vid.dataset.audioBound) return;
+        vid.dataset.audioBound = '1';
+        vid.addEventListener('play', () => {
+          vid.muted = false;
+          vid.volume = 1.0;
+          connectMediaToWebAudio(vid);
+        });
+      });
     }
 
     function renderLiveXFeed() {
@@ -2518,8 +2650,11 @@
         }));
       }
 
+      const newest = list[0];
       if (meta) {
-        meta.textContent = list.length ? `${list.length} loaded` : 'Synced';
+        meta.textContent = newest
+          ? `${list.length} live · Latest ${format12HourDateTime(newest.created_at)}`
+          : 'Synced';
       }
 
       if (list.length === 0) {
@@ -2533,12 +2668,20 @@
       const displayName = document.getElementById('profileDisplayName').textContent || '✵Cryptic☥Vibes✵';
       const avatarSrc = document.getElementById('profileGifImg').src;
 
-      container.innerHTML = list.map(post => {
+      container.innerHTML = list.map((post, idx) => {
         const textHtml = escapeHtml(post.text || '').replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none;">$1</a>');
         const ts = post.created_at ? format12HourDateTime(post.created_at) : 'Live';
         const postUrl = post.url || `https://x.com/${X_HANDLE}`;
+        const latestBadge = idx === 0 && activeFeedTab === 'posts'
+          ? `<div class="pinned-label" style="color:#22c55e;opacity:1;"><i class="fa-solid fa-circle-dot"></i> Latest Live Post</div>`
+          : '';
+        const repostBadge = post.isRepost
+          ? `<div class="pinned-label"><i class="fa-solid fa-retweet"></i> Reposted${post.repostAuthor ? ` by @${escapeHtml(post.repostAuthor)}` : ''}</div>`
+          : '';
         return `
           <article class="x-post">
+            ${latestBadge}
+            ${repostBadge}
             <div class="post-row">
               <div class="post-avatar">
                 <img src="${escapeHtml(avatarSrc)}" alt="Avatar" loading="lazy" />
@@ -2569,6 +2712,8 @@
             </div>
           </article>`;
       }).join('');
+
+      bindWebAudioToFeedVideos();
     }
 
     async function fetchXProfileLiveStatus() {
@@ -2584,43 +2729,60 @@
       spinner.style.display = 'inline-block';
       syncBtnIcon.classList.add('spin');
 
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 5500);
-        const res = await fetch(`https://api.fxtwitter.com/${X_HANDLE}`, { signal: ctrl.signal });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = await res.json();
-          const u = data && data.user;
-          if (u) {
-            if (typeof u.following === 'number') baseFollowing = u.following;
-            if (typeof u.followers === 'number') baseFollowers = u.followers;
-            if (u.name) {
-              document.getElementById('profileDisplayName').textContent = u.name;
-              document.getElementById('topbarDisplayName').textContent = u.name;
-              document.getElementById('postDisplayName').textContent = u.name;
-            }
-            if (u.description) {
-              document.getElementById('profileBio').textContent = u.description;
-            }
-            try {
-              localStorage.setItem(X_CACHE_KEY, JSON.stringify({
-                name: u.name,
-                description: u.description,
-                following: baseFollowing,
-                followers: baseFollowers,
-                syncedAt: Date.now()
-              }));
-            } catch (_) {}
-          }
+      const profileData = await fetchJsonWithTimeout(`https://api.fxtwitter.com/${X_HANDLE}`, 5500);
+      if (profileData && profileData.user) {
+        const u = profileData.user;
+        if (typeof u.following === 'number') baseFollowing = u.following;
+        if (typeof u.followers === 'number') baseFollowers = u.followers;
+        if (u.name) {
+          document.getElementById('profileDisplayName').textContent = u.name;
+          document.getElementById('topbarDisplayName').textContent = u.name;
+          document.getElementById('postDisplayName').textContent = u.name;
         }
-      } catch (_) {}
+        if (u.description) {
+          document.getElementById('profileBio').textContent = u.description;
+        }
+        try {
+          localStorage.setItem(X_CACHE_KEY, JSON.stringify({
+            name: u.name,
+            description: u.description,
+            following: baseFollowing,
+            followers: baseFollowers,
+            syncedAt: Date.now()
+          }));
+        } catch (_) {}
+      }
 
-      const fetchedPosts = await Promise.all(X_PINNED_STATUS_URLS.map(fetchSingleStatus));
-      const validPosts = fetchedPosts.filter(Boolean);
-      if (validPosts.length > 0) {
-        cachedLivePosts = validPosts;
+      const [timelinePosts, statusPosts] = await Promise.all([
+        fetchTimelineStatusesAndMedia(),
+        Promise.all(X_PINNED_STATUS_URLS.map(fetchSingleStatus))
+      ]);
+
+      const mergedById = new Map();
+      timelinePosts.forEach(p => { if (p && p.id) mergedById.set(p.id, p); });
+      statusPosts.forEach(p => {
+        if (!p || !p.id) return;
+        const existing = mergedById.get(p.id);
+        if (!existing || ((existing.media || []).length === 0 && (p.media || []).length > 0)) {
+          mergedById.set(p.id, p);
+        }
+      });
+
+      const merged = Array.from(mergedById.values()).sort((a, b) => {
+        const idDiff = BigInt(b.id || 0) - BigInt(a.id || 0);
+        if (idDiff !== 0n) return idDiff > 0n ? 1 : -1;
+        return (b.created_at || 0) - (a.created_at || 0);
+      });
+
+      if (merged.length > 0) {
+        const topId = merged[0].id;
+        const hasNewPost = lastLatestStatusId && topId && topId !== lastLatestStatusId;
+        lastLatestStatusId = topId;
+        cachedLivePosts = merged;
         try { localStorage.setItem(X_POSTS_CACHE_KEY, JSON.stringify(cachedLivePosts)); } catch (_) {}
+        if (hasNewPost && typeof spawnFloatingYearText === 'function') {
+          spawnFloatingYearText(window.innerWidth * 0.5, 110, '🆕 New X Post / Video Live!');
+        }
       }
 
       renderFollowCounts(true);
